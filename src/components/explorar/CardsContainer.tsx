@@ -77,7 +77,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "Os dados sobre empregos abrangem a criação e extinção de vagas em diferentes setores, oferecendo uma visão sobre o comportamento do mercado de trabalho e a estabilidade econômica.",
             route: "/observatorio/empregos",
             name: "Empregos",
-            fontes: [{ name: "Novo Caged", href: "http://pdet.mte.gov.br/novo-caged" }, { name: "IBGE", href: "https://www.ibge.gov.br/" }],
+            fontes: [{ name: "Novo Caged", href: "https://www.gov.br/trabalho-e-emprego/pt-br" }, { name: "IBGE", href: "https://www.ibge.gov.br/" }],
         },
         {
             banner: "/images/banners/pib_banner.avif",
@@ -118,6 +118,17 @@ export const CardsContainer: React.FC = () => {
             route: "/observatorio/combustiveis?tab=geral",
             name: "Combustíveis",
             fontes: [{ name: "ANP", href: "https://www.gov.br/anp/pt-br" }],
+        },
+        {
+            banner: "/images/banners/economia_criativa_banner.avif",
+            title: "Economia Criativa",
+            logo: "/images/logos/partners/prefeitura_recife_logo.png",
+            description: "Conheça os setores criativos que movem o Recife!",
+            detailedDescription: "A economia criativa reúne audiovisual, música, moda, design, publicidade e outras atividades ligadas à cultura e à criatividade. Aqui você acompanha empregos, salários e empresas desses setores no Recife, além das produções audiovisuais apoiadas pela Recife Film Commission.",
+            route: "/observatorio/economia-criativa?tab=perfil",
+            name: "Economia Criativa",
+            fontes: [{ name: "RAIS", href: "https://www.gov.br/trabalho-e-emprego/pt-br" }],
+            credito: "Foto: Hilary Shirley Carneiro dos Santos / Wikimedia Commons (CC BY-SA 4.0)",
         },
     ];
 
@@ -221,6 +232,7 @@ export const CardsContainer: React.FC = () => {
                     suggestions={suggestions}
                     route={cardsData[selectedCardIndex].route} // Passa a rota do card selecionado
                     fontes={cardsData[selectedCardIndex].fontes}
+                    credito={cardsData[selectedCardIndex].credito}
                     />
             )}
         </div>

@@ -13,6 +13,8 @@ type PopupProps = {
   route: string;
   /** Links das fontes dos dados (antes na página Fontes): um botão para cada. */
   fontes?: { name: string; href: string }[];
+  /** Crédito da foto do banner, quando a licença exige (ex.: CC BY-SA). */
+  credito?: string;
 };
 
 export const Popup: React.FC<PopupProps> = ({
@@ -23,6 +25,7 @@ export const Popup: React.FC<PopupProps> = ({
   suggestions,
   route,
   fontes = [],
+  credito,
 }) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const [animationClass, setAnimationClass] = useState("fade-in");
@@ -157,6 +160,10 @@ export const Popup: React.FC<PopupProps> = ({
             </a>
           ))}
         </div>
+
+        {credito && (
+          <p className="mt-4 text-center text-xs text-gray-500 dark:text-gray-400">{credito}</p>
+        )}
 
         {/* Sugestões */}
         <div className="mt-8">
