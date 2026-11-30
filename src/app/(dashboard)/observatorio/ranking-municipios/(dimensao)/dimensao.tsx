@@ -8,6 +8,8 @@ import { useDashboard } from "@/context/DashboardContext";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
 import cards from "./@imports/cards";
+import PosicaoRecifeCard from "@/components/@build/observatorio/cards/ranking/PosicaoRecifeCard";
+
 import charts from "./@imports/charts";
 import tables from "./@imports/tables";
 
@@ -35,6 +37,7 @@ const Dimensao = ({
   return (
     <FitToScreen>
       <div className="pb-4">
+        <PosicaoRecifeCard rawData={rawData} year={year} recorte="Dimensão" />
         <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="h-full bi-table-fill">
             {tables.map(({ Component }, index) => (

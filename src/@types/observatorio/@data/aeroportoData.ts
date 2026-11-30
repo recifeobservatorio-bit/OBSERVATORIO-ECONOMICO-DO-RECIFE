@@ -7,7 +7,10 @@ export interface AnacAeroportoData {
   geral: AnacGeralData;
 }
 
-export type AnacGeralData = DataWithFilters<AnacGeralHeaders>;
+export type AnacGeralData = DataWithFilters<AnacGeralHeaders> & {
+  /** Todos os aeroportos (sem filtro de local), para o card "Ranking" da aba Geral. */
+  dataRanking?: AnacGeralHeaders[];
+};
 
 export interface AenaAeroportoData {
   id: "aena";

@@ -80,6 +80,9 @@ export class AeroportoDataService implements Service<AeroportoDataResult> {
       ...applyGenericFilters(geral, filters),
       rawData,
       filteredDataSemMes: applyGenericFilters(geral, filters, ["MÊS"]).filteredData,
+      // Card "Ranking" da aba Geral: todos os aeroportos (ignora o filtro de local),
+      // mas com os mesmos Mês / Natureza / Grupo de voo.
+      dataRanking: applyGenericFilters(geral, filters, ["AEROPORTO NOME", "AEROPORTO UF", "AEROPORTO REGIÃO"]).filteredData,
       yearsOptions: computeAvailableYears(geralAllYears, (r: any) => r.ANO),
     };
 

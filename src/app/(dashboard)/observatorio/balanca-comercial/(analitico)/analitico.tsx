@@ -10,6 +10,12 @@ import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
 import NegociadoPeriodoMes from "@/components/@build/observatorio/charts/balanca-comercial/comercial/NegociadoPeriodoMes";
 import tables from "./@imports/tables";
+import dynamic from "next/dynamic";
+
+const PaisesImportacaoExportacaoMapa = dynamic(
+  () => import("@/components/@build/observatorio/maps/balanca-comercial/PaisesImportacaoExportacaoMapa"),
+  { ssr: false }
+);
 
 const Analitico = ({
   year,
@@ -163,6 +169,26 @@ const Analitico = ({
          
         </div>
       </div>
+
+      {/* Mapas do Power BI (Balança Comparativo): importação/exportação por país,
+          do Recife e do município escolhido para comparar. */}
+      {comparativo && (
+        <div className="flex flex-col gap-3 mt-6">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex-1 h-[1px] bg-gray-800 dark:bg-gray-200"></div>
+            <p className="text-gray-800 dark:text-gray-200">Mapas</p>
+            <div className="flex-1 h-[1px] bg-gray-800 dark:bg-gray-200"></div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {[tempFiltred[0] ?? "Recife - PE", tempFiltred[1]].map((municipio, index) => (
+              <div key={index} className="chart-content-wrapper relative bg-white dark:bg-[#0C1A28] shadow-md rounded-lg p-3">
+                <SectionIconBadge icon={<BalancaComercialIcon />} />
+                <PaisesImportacaoExportacaoMapa data={data} municipio={municipio} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
     </FitToScreen>
   );

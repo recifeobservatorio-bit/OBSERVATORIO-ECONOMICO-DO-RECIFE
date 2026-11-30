@@ -55,11 +55,11 @@ const CombustiveisPage = () => {
       case "comparativo":
         return <Comparativo data={combustiveisData?.comparativo} year={year} municipio={municipio} />;
       case "regional":
-        return <Regional data={combustiveisData?.regional} />;
+        return <Regional data={combustiveisData?.regional} year={year} />;
       case "estadual":
-        return <Estadual data={combustiveisData?.estadual} />;
+        return <Estadual data={combustiveisData?.estadual} year={year} />;
       case "municipal":
-        return <Municipal data={combustiveisData?.municipal} />;
+        return <Municipal data={combustiveisData?.municipal} year={year} />;
       default:
         return <Geral data={combustiveisData?.geral} year={year} />;
     }

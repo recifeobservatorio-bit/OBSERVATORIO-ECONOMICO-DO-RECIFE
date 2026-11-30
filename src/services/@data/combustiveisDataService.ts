@@ -263,6 +263,9 @@ function processComparativo(rows: any[], barRows: any[], municipio?: string | nu
   };
 }
 
+// Soma do nº de postos pesquisados (card "Quantidade de postos pesquisados").
+const somaPostos = (rs: any[]) => rs.reduce((s, r) => s + (Number(r["NÚMERO DE POSTOS PESQUISADOS"]) || 0), 0);
+
 function processRegional(rows: any[], allRows: any[], rowsSemMes: any[] = rows) {
   const byRegiao = groupBy(rows, (r) => r["REGIÃO"]);
   const precoMedio = REGIOES.filter((r) => byRegiao[r]).map((r) => ({
@@ -302,7 +305,7 @@ function processRegional(rows: any[], allRows: any[], rowsSemMes: any[] = rows) 
     return entry;
   });
 
-  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes };
+  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes, totalPostos: somaPostos(rows) };
 }
 
 function processEstadual(rows: any[], allRows: any[], rowsSemMes: any[] = rows) {
@@ -348,7 +351,7 @@ function processEstadual(rows: any[], allRows: any[], rowsSemMes: any[] = rows) 
     return entry;
   });
 
-  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes };
+  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes, totalPostos: somaPostos(rows) };
 }
 
 function processMunicipal(rows: any[], allRows: any[], estado?: string, rowsSemMes: any[] = rows) {
@@ -396,7 +399,7 @@ function processMunicipal(rows: any[], allRows: any[], estado?: string, rowsSemM
     return entry;
   });
 
-  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes };
+  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes, totalPostos: somaPostos(filtered) };
 }
 
 export class CombustiveisDataService {

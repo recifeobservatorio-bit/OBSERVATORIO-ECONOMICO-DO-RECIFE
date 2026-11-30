@@ -13,14 +13,18 @@ import GraphSkeleton from "@/components/random_temp/GraphSkeleton";
 import ErrorBoundary from "@/utils/loader/errorBoundary";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
+import RankingAeroportos from "@/components/@build/observatorio/cards/aeroporto/comparativo/RankingAeroportos";
+
 import cards from "./@imports/cards";
 import charts from "./@imports/charts";
 
-const Geral: React.FC<ChartBuild> = ({
+const Geral: React.FC<ChartBuild & { rankingData?: any[]; aeroporto?: string }> = ({
   data,
   dataSemMes,
   rawData,
   months,
+  rankingData = [],
+  aeroporto = "Recife",
 }) => {
   const [chartOrder, setChartOrder] = useState(charts.map((_, index) => index));
   const sortableContainerRef = useRef<HTMLDivElement>(null);
@@ -34,6 +38,13 @@ const Geral: React.FC<ChartBuild> = ({
             <Component data={data} color={ColorPalette.default[index]} />
           </React.Suspense>
         ))}
+      </div>
+
+      {/* Card "Ranking" do Power BI: posição do aeroporto entre todos os do país */}
+      <div className="flex justify-center">
+        <div className="w-full max-w-[640px]">
+          <RankingAeroportos data={rankingData} base={aeroporto} soBase />
+        </div>
       </div>
 
       <SortableDiv chartOrder={chartOrder} setChartOrder={setChartOrder} sortableContainerRef={sortableContainerRef} style="grid items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">

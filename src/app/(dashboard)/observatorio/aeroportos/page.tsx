@@ -62,6 +62,8 @@ const AeroportosPage = () => {
           data={anac || []}
           dataSemMes={anacSemMes || []}
           rawData={data?.id === "anac" ? data.geral?.rawData || [] : []}
+          rankingData={data?.id === "anac" ? data.geral?.dataRanking || [] : []}
+          aeroporto={filters.additionalFilters?.find((f: any) => f.label === "AEROPORTO NOME")?.selected?.[0] ?? "Recife"}
           year={getYearSelected(filters)}
           months={getMonths(filters)}
         />;
@@ -89,6 +91,8 @@ const AeroportosPage = () => {
         data={anac || []}
         dataSemMes={anacSemMes || []}
         rawData={data?.id === "anac" ? data.geral?.rawData || [] : []}
+          rankingData={data?.id === "anac" ? data.geral?.dataRanking || [] : []}
+          aeroporto={filters.additionalFilters?.find((f: any) => f.label === "AEROPORTO NOME")?.selected?.[0] ?? "Recife"}
         year={getYearSelected(filters)}
         months={getMonths(filters)}
         />;

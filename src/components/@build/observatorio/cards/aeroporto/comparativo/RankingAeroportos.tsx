@@ -45,7 +45,7 @@ const Grupo = ({ titulo, cor, nome, mapa }: { titulo: string; cor: string; nome?
   );
 };
 
-const RankingAeroportos = ({ data = [], base = "Recife", outro }: { data: any[]; base?: string; outro?: string }) => {
+const RankingAeroportos = ({ data = [], base = "Recife", outro, soBase = false }: { data: any[]; base?: string; outro?: string; soBase?: boolean }) => {
   const mapa = useMemo(() => {
     const m = new Map<string, Totais>();
     data.forEach((r: any) => {
@@ -63,7 +63,7 @@ const RankingAeroportos = ({ data = [], base = "Recife", outro }: { data: any[];
   return (
     <div className="flex flex-wrap gap-4 mb-4">
       <Grupo titulo={`Ranking - ${base}`} cor={NAVY} nome={base} mapa={mapa} />
-      <Grupo titulo={outro ? `Ranking - ${outro}` : "Selecione o aeroporto"} cor={ORANGE} nome={outro} mapa={mapa} />
+      {!soBase && <Grupo titulo={outro ? `Ranking - ${outro}` : "Selecione o aeroporto"} cor={ORANGE} nome={outro} mapa={mapa} />}
     </div>
   );
 };

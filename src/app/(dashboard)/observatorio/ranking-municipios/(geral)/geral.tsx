@@ -9,6 +9,8 @@ import GraphSkeleton from "@/components/random_temp/GraphSkeleton";
 import ErrorBoundary from "@/utils/loader/errorBoundary";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
+import PosicaoRecifeCard from "@/components/@build/observatorio/cards/ranking/PosicaoRecifeCard";
+
 import charts from "./@imports/charts";
 import tables from "./@imports/tables";
 
@@ -28,6 +30,7 @@ const Geral = ({
   return (
     <FitToScreen>
       <div className="pb-4">
+        <PosicaoRecifeCard rawData={rawData} year={year} />
         <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="h-full bi-table-fill">
             {tablesRender.map(({ Component }, index) => (
