@@ -11,6 +11,8 @@ type PopupProps = {
   onSuggestionClick: (index: number) => void;
   suggestions: { title: string; banner: string; detailedDescription: string; name: string }[];
   route: string;
+  /** Links das fontes dos dados (antes na página Fontes): um botão para cada. */
+  fontes?: { name: string; href: string }[];
 };
 
 export const Popup: React.FC<PopupProps> = ({
@@ -20,6 +22,7 @@ export const Popup: React.FC<PopupProps> = ({
   onSuggestionClick,
   suggestions,
   route,
+  fontes = [],
 }) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const [animationClass, setAnimationClass] = useState("fade-in");
@@ -131,14 +134,28 @@ export const Popup: React.FC<PopupProps> = ({
           </button>
         </div>
 
-        {/* Botão Consultar */}
-        <div className="mt-8 text-center">
+        {/* Botão Consultar + botões das fontes (abrem o site da fonte em outra aba) */}
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button
             onClick={handleConsultClick}
             className="bg-blue-600 dark:bg-[#EC6625] text-white px-4 py-2 md:px-6 md:py-3 rounded-lg font-semibold hover:bg-blue-700 dark:hover:bg-[#D14E20] transition text-sm md:text-base"
           >
             Consultar dados
           </button>
+          {fontes.map((fonte) => (
+            <a
+              key={fonte.href}
+              href={fonte.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 border-2 border-blue-600 dark:border-[#EC6625] text-blue-600 dark:text-[#EC6625] px-4 py-2 md:px-6 md:py-3 rounded-lg font-semibold hover:bg-blue-50 dark:hover:bg-[#EC6625]/10 transition text-sm md:text-base"
+            >
+              Fonte: {fonte.name}
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 3h7v7m0-7L10 14M5 5h4M5 5v14h14v-4" />
+              </svg>
+            </a>
+          ))}
         </div>
 
         {/* Sugestões */}

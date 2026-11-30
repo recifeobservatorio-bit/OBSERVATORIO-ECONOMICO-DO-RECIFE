@@ -17,6 +17,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "A movimentação dos aeroportos abrange dados sobre o fluxo de passageiros, carga e operações aéreas, proporcionando uma visão sobre o crescimento e as variações no setor de aviação civil.",
             route: "/observatorio/aeroportos?tab=geral",
             name: "Aeroportos",
+            fontes: [{ name: "ANAC", href: "https://www.gov.br/anac/pt-br/assuntos/dados-e-estatisticas/dados-estatisticos/dados-estatisticos" }, { name: "Aena", href: "https://www.aenabrasil.com.br/pt/corporativo/Estatisticas.html" }],
         },
         {
             banner: "/images/banners/porto_recife_banner.avif",
@@ -26,6 +27,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "A movimentação dos portos inclui informações sobre carga, descarga e o tráfego de navios, refletindo a dinâmica do comércio exterior e a importância econômica do setor portuário.",
             route: "/observatorio/portos",
             name: "Portos",
+            fontes: [{ name: "Portos do Recife S.A", href: "https://www.portodorecife.pe.gov.br/mep.php" }, { name: "ANTAQ", href: "https://www.gov.br/antaq/pt-br" }],
         },
         {
             banner: "/images/banners/ipca_banner.avif",
@@ -35,6 +37,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "O IPCA é um índice que mede a inflação oficial do Brasil, calculado mensalmente pelo IBGE, considerando os preços de uma cesta básica de bens e serviços em diversas regiões do país.",
             route: "/observatorio/ipca",
             name: "IPCA",
+            fontes: [{ name: "IBGE", href: "https://www.ibge.gov.br/" }],
         },
         {
             banner: "/images/banners/balanca_comercial_banner.avif",
@@ -44,6 +47,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "A balança comercial reflete a diferença entre exportações e importações do Brasil, sendo um indicador importante da saúde econômica e das relações comerciais com o resto do mundo.",
             route: "/observatorio/balanca-comercial?tab=geral",
             name: "Balança Comercial",
+            fontes: [{ name: "Comex Stat", href: "http://comexstat.mdic.gov.br/pt/municipio" }],
         },
         {
             banner: "/images/banners/ranking_banner.avif",
@@ -53,6 +57,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "O Ranking de Competitividade dos Municípios analisa aspectos como infraestrutura, capital humano e inovação, destacando os municípios mais preparados para o desenvolvimento econômico.",
             route: "/observatorio/ranking-municipios?tab=geral",
             name: "Ranking",
+            fontes: [{ name: "CLP", href: "https://clp.org.br/" }],
         },
         {
             banner: "/images/banners/empresas_banner.avif",
@@ -62,6 +67,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "As empresas de Recife englobam setores diversos, desde tecnologia até serviços, desempenhando um papel crucial na economia local e gerando oportunidades para o desenvolvimento da região.",
             route: "/observatorio/empresas",
             name: "Empresas",
+            fontes: [{ name: "Prefeitura do Recife", href: "http://dados.recife.pe.gov.br/dataset/empresas-da-cidade-do-recife/resource/87fc9349-312c-4dcb-a311-1c97365bd9f5" }, { name: "Empresas & Negócios - Gov.br", href: "https://www.gov.br/empresas-e-negocios/pt-br/mapa-de-empresas/painel-mapa-de-empresas" }],
         },
         {
             banner: "/images/banners/empregos_banner.avif",
@@ -71,6 +77,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "Os dados sobre empregos abrangem a criação e extinção de vagas em diferentes setores, oferecendo uma visão sobre o comportamento do mercado de trabalho e a estabilidade econômica.",
             route: "/observatorio/empregos",
             name: "Empregos",
+            fontes: [{ name: "Novo Caged", href: "http://pdet.mte.gov.br/novo-caged" }, { name: "IBGE", href: "https://www.ibge.gov.br/" }],
         },
         {
             banner: "/images/banners/pib_banner.avif",
@@ -80,6 +87,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "O PIB representa o valor total de bens e serviços produzidos em uma região em um período específico, servindo como principal indicador do crescimento econômico e da prosperidade.",
             route: "/observatorio/pib",
             name: "PIB",
+            fontes: [{ name: "IBGE", href: "https://www.ibge.gov.br/" }],
         },
         {
             banner: "/images/banners/capacidade_de_pagamento_banner.avif",
@@ -89,6 +97,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "Capacidade de pagamento é a capacidade de uma pessoa ou empresa cumprir com suas obrigações financeiras. É um critério usado para avaliar a viabilidade de uma pessoa ou empresa honrar com suas dívidas, despesas e outros compromissos. ",
             route: "/observatorio/capag",
             name: "CAPAG",
+            fontes: [{ name: "Tesouro Nacional", href: "http://www.tesourotransparente.gov.br/ckan/dataset/capag-municipios" }],
         },
         {
             banner: "/images/banners/tributos_banner.avif",
@@ -98,6 +107,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "Os tributos, como impostos, taxas e contribuições, são a principal fonte de recursos para serviços essenciais em Recife, como saúde, educação e infraestrutura. Eles refletem o papel da sociedade no desenvolvimento econômico e social, garantindo investimentos que melhoram a qualidade de vida.",
             route: "/observatorio/tributos",
             name: "Mercado Imobiliário",
+            fontes: [{ name: "Prefeitura do Recife", href: "http://dados.recife.pe.gov.br/" }],
         },
         {
             banner: "/images/banners/combustiveis_banner.avif",
@@ -107,6 +117,7 @@ export const CardsContainer: React.FC = () => {
             detailedDescription: "Os dados de combustíveis, levantados pela ANP, abrangem os preços praticados nos postos de revenda em nível municipal, estadual e regional, permitindo acompanhar a variação de valores da gasolina, etanol, diesel e demais derivados ao longo do tempo.",
             route: "/observatorio/combustiveis?tab=geral",
             name: "Combustíveis",
+            fontes: [{ name: "ANP", href: "https://www.gov.br/anp/pt-br" }],
         },
     ];
 
@@ -193,7 +204,7 @@ export const CardsContainer: React.FC = () => {
                             title={card.title}
                             logo={card.logo}
                             description={card.description}
-                            onButtonClick={() => openPopup(index)}
+                            onButtonClick={() => openPopup(cardsData.indexOf(card))}
                         />
                     ))
                 ) : (
@@ -208,7 +219,8 @@ export const CardsContainer: React.FC = () => {
                     onNavigate={handleNavigate}
                     onSuggestionClick={(index) => handleSuggestionClick(cardsData.findIndex(card => card.name === suggestions[index].name))}
                     suggestions={suggestions}
-                    route={cardsData[selectedCardIndex].route} // Passa a rota do card selecionado               
+                    route={cardsData[selectedCardIndex].route} // Passa a rota do card selecionado
+                    fontes={cardsData[selectedCardIndex].fontes}
                     />
             )}
         </div>

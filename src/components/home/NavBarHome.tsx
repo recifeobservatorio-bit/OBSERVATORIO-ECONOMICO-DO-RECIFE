@@ -30,6 +30,17 @@ export const NavBarHome: React.FC<NavBarHomeProps> = ({ simple }) => {
     document.documentElement.classList.toggle("dark");
   }
 
+  // "Explorar" leva às consultas no fim da página inicial. Já na inicial, só rola até lá.
+  function goToConsultas(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (window.location.pathname !== "/") return;
+    const alvo = document.getElementById("consultas");
+    if (!alvo) return;
+    e.preventDefault();
+    setIsMenuOpen(false);
+    alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(null, "", "/#consultas");
+  }
+
   // Lista de itens do menu
   const navItems = [
     {
@@ -40,8 +51,8 @@ export const NavBarHome: React.FC<NavBarHomeProps> = ({ simple }) => {
     },
     {
       text: "Explorar",
-      href: "/explorar",
-      onClick: undefined,
+      href: "/#consultas",
+      onClick: goToConsultas,
       className: `${baseNavItemClass} hover:underline`,
     },
     {
@@ -204,7 +215,11 @@ export const NavBarHome: React.FC<NavBarHomeProps> = ({ simple }) => {
           <ul className="flex flex-col space-y-2">
             {displayedNavItems.map((item) => (
               <li key={item.href} className="hover:underline">
-                <Link href={item.href}>{item.text}</Link>
+                {item.onClick ? (
+                  <a href={item.href} onClick={item.onClick}>{item.text}</a>
+                ) : (
+                  <Link href={item.href}>{item.text}</Link>
+                )}
                 <hr className="opacity-30 mt-2 border-black" />
               </li>
             ))}

@@ -23,7 +23,7 @@ export const ExploreSection: React.FC<ExploreSectionProps> = ({ searchTerm, onSe
   );
 
   return (
-    <div className="w-full flex flex-col mt-[5em] items-center explore-content section-content relative">
+    <div id="consultas" className="w-full flex flex-col mt-[5em] items-center explore-content section-content relative scroll-mt-4">
       <div className="w-[75%] dark:text-white">
         <div className="flex flex-wrap items-center gap-4">
           <p className="text-2xl sm:text-3xl lg:text-4xl font-bold __title">Resultados para consulta:</p>
@@ -47,7 +47,7 @@ export const ExploreSection: React.FC<ExploreSectionProps> = ({ searchTerm, onSe
       <ExploreDiv searchTerm={searchTerm} />
 
       <div className="mt-40 z-50 mb-40">
-        <Link href={"/explorar"}>
+        <Link href={"/fontes"}>
           <button className="lg:text-[18px] font-bold text-white drop-shadow-xl rounded-full bg-[#EC6625] py-4 px-20 hover:bg-[#ce5a21] hover:scale-105 hover:drop-shadow-2xl transition duration-200 sm:hover:scale-85">
             Explorar
           </button>
