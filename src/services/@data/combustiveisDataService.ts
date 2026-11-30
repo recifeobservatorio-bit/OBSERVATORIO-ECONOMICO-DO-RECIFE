@@ -449,9 +449,16 @@ export class CombustiveisDataService {
         ).sort(),
       },
       {
+        // Como no Power BI: com Região/Estado marcados, a lista mostra só os municípios deles.
         label: "MUNICÍPIO",
         options: Array.from(
-          new Set(allRows.map((r) => r["MUNICÍPIO"]).filter((v) => v != null))
+          new Set(
+            allRows
+              .filter((r) => !f.regioes.length || f.regioes.includes(r["REGIÃO"]))
+              .filter((r) => !f.estados.length || f.estados.includes(r.ESTADO) || f.estados.includes(r.UF))
+              .map((r) => r["MUNICÍPIO"])
+              .filter((v) => v != null)
+          )
         ).sort(),
       },
       {
@@ -466,12 +473,13 @@ export class CombustiveisDataService {
       case "comparativo": {
         // O lado de Recife sempre usa o mesmo recorte, ignorando o filtro de município
         // (que aqui serve só para escolher a cidade do outro lado da comparação)
-        const comparativoRows = applyFilters(allRows, { ...f, municipios: [] });
+        // Região/Estado aqui só reduzem a lista de municípios: o lado de Recife não some.
+        const comparativoRows = applyFilters(allRows, { ...f, municipios: [], regioes: [], estados: [] });
         // Mesmo recorte, mas ignorando também o filtro de MÊS — usado só pelas linhas
         // (linhaRecife/linhaComparativo), pra não colapsar num ponto só quando um mês é selecionado
-        const comparativoRowsSemMes = applyFilters(allRows, { ...f, municipios: [], meses: [] });
+        const comparativoRowsSemMes = applyFilters(allRows, { ...f, municipios: [], regioes: [], estados: [], meses: [] });
         // Mesmo recorte, mas ignorando ano e mês — série histórica completa, usada pelo modo "Ano" do toggle
-        const comparativoRowsPorAno = applyFilters(allRows, { ...f, municipios: [], meses: [] }, { allYears: true });
+        const comparativoRowsPorAno = applyFilters(allRows, { ...f, municipios: [], regioes: [], estados: [], meses: [] }, { allYears: true });
         // Gráfico de barra (preço médio por produto) é estático: só muda com ano/mês
         const barRows = applyFilters(allRows, { ...f, regioes: [], estados: [], municipios: [], produtos: [] });
         processed = { id: "combustiveis", comparativo: { ...processComparativo(comparativoRows, barRows, f.municipio, comparativoRowsSemMes, comparativoRowsPorAno), additionalFiltersOptions, yearsOptions } };

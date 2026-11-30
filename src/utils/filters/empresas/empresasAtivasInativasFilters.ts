@@ -15,6 +15,13 @@ export const empresasAtivasInativasFilters = {
         selected: [],
       },
       {
+        label: "desc_atividade",
+        displayLabel: "Descrição da Atividade",
+        options: [],
+        selected: [],
+        cascadeFrom: ["Grupo"],
+      },
+      {
         label: "mes",
         options: [],
         selected: [],

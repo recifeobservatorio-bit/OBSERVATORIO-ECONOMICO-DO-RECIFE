@@ -51,10 +51,16 @@ export class AeroportoDataService implements Service<AeroportoDataResult> {
       filteredDataSemMes: applyGenericFilters(passageiros, filters, ["Mês"]).filteredData,
       yearsOptions: computeAvailableYears(passageirosAllYears, (r: any) => r.Ano),
     };
+    // Classificação/Conexão/Tipo (embarque ou desembarque) só existem nos passageiros;
+    // nas cargas esses filtros são ignorados (senão as cargas zeram).
+    const soPassageiros = ["Classificacao da Viagem", "Escala", "Tipo"];
+    const cargasGeneric = applyGenericFilters(cargas, filters, soPassageiros);
     const cargasFiltered = {
-      ...applyGenericFilters(cargas, filters),
+      ...cargasGeneric,
+      // As opções desses filtros vêm só dos passageiros (o "Tipo" das cargas é outra coisa).
+      additionalFiltersOptions: cargasGeneric.additionalFiltersOptions.filter((f) => !soPassageiros.includes(f.label)),
       rawDataCargas,
-      filteredDataSemMes: applyGenericFilters(cargas, filters, ["Mês"]).filteredData,
+      filteredDataSemMes: applyGenericFilters(cargas, filters, ["Mês", ...soPassageiros]).filteredData,
       yearsOptions: computeAvailableYears(cargasAllYears, (r: any) => r.Ano),
     };
 

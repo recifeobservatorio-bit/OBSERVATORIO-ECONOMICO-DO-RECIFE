@@ -63,6 +63,7 @@ const PibPage = () => {
         data={pibData}
         year={getYearSelected(filters)}
         capita={activeTab === "capita"}
+        filters={filters}
       />
     );
   };

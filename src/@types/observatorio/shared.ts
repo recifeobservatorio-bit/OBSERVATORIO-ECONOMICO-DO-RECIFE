@@ -20,6 +20,10 @@ export interface AdditionalFilter {
     hash?: { [key: string]: number | string }
     /** "Limpar Filtros" restaura o `selected` padrão deste filtro em vez de esvaziar. */
     keepOnReset?: boolean
+    /** Filtros "pais": as opções deste filtro só mostram valores que aparecem junto
+     * com o que está marcado neles (como as segmentações em cascata do Power BI,
+     * ex.: escolher a Dimensão reduz a lista de Pilares). */
+    cascadeFrom?: string[]
 }
 
 export interface DataWithFilters<T> {

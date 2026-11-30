@@ -107,14 +107,15 @@ function construirOpcoes(rows: CapagRawRow[]) {
   const municipios = [...new Set(rows.map((r) => `${limparNomeMunicipio(r.municipio)} - ${r.uf}`))].sort((a, b) =>
     a.localeCompare(b, "pt-BR")
   );
-  return { municipios };
+  const ufs = [...new Set(rows.map((r) => r.uf).filter(Boolean))].sort();
+  return { municipios, ufs };
 }
 
 export class CapagDataService {
   private static instance: CapagDataService;
   private currentYear: string = "2024";
   private dataCache: Record<string, any> = {};
-  private opcoesCache: { municipios: string[] } | null = null;
+  private opcoesCache: { municipios: string[]; ufs: string[] } | null = null;
 
   private constructor() {}
 
@@ -133,7 +134,9 @@ export class CapagDataService {
     const municipioSelecionado = filters.additionalFilters?.find((f) => f.label === "MUNICÍPIO")?.selected?.[0];
     const ano = filters.year ?? this.currentYear;
 
-    const cacheKey = `${ano}-${municipioSelecionado ?? ""}`;
+    const ufsSelecionadas = filters.additionalFilters?.find((f) => f.label === "UF")?.selected ?? [];
+
+    const cacheKey = `${ano}-${municipioSelecionado ?? ""}-${ufsSelecionadas.join(",")}`;
     if (this.dataCache[cacheKey]) return this.dataCache[cacheKey];
 
     const rawRows = (await fetchCapagRaw()) as CapagRawRow[] | null;
@@ -156,7 +159,16 @@ export class CapagDataService {
         recife,
         comparado,
         additionalFiltersOptions: [
-          { label: "MUNICÍPIO", options: this.opcoesCache?.municipios ?? [], selected: [], allowMultiple: false },
+          { label: "UF", options: this.opcoesCache?.ufs ?? [], selected: [] },
+          {
+            label: "MUNICÍPIO",
+            // Como no Power BI: com UF marcada, a lista mostra só os municípios dela.
+            options: (this.opcoesCache?.municipios ?? []).filter(
+              (m) => !ufsSelecionadas.length || ufsSelecionadas.includes(m.split(" - ").pop() ?? "")
+            ),
+            selected: [],
+            allowMultiple: false,
+          },
         ],
         yearsOptions: rawRows ? computeAvailableYears(rawRows, (r) => r.ano) : [],
       },

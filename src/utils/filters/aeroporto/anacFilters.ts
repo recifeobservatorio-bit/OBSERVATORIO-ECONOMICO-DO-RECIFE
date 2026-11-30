@@ -28,6 +28,12 @@ export const anacFilters = {
       label: "AEROPORTO NOME", // Nome dos aeroportos será preenchido dinamicamente
       options: [], // Deixe vazio para preencher com base nos dados
       selected: ['Recife'],
+      cascadeFrom: ["AEROPORTO REGIÃO", "AEROPORTO UF"],
+    },
+    {
+      label: "GRUPO DE VOO", // Regular / Não regular / Improdutivo, como no Power BI
+      options: [],
+      selected: [],
     },
   ],
 };

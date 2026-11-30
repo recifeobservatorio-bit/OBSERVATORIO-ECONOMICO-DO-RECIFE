@@ -9,6 +9,23 @@ export const empresasAbertasFechadasFilters = {
         selected: [],
         hash: monthHash        
       },
+      {
+        label: "Opção MEI", // só existe nas empresas fechadas
+        options: [],
+        selected: [],
+      },
+      {
+        label: "Natureza Jurídica",
+        displayLabel: "Tipo Empreendimento",
+        options: [],
+        selected: [],
+      },
+      {
+        label: "Porte",
+        displayLabel: "Porte Empresa",
+        options: [],
+        selected: [],
+      },
     //   {
     //     label: "Municipio",  
     //     options: [],  

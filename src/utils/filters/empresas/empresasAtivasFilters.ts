@@ -15,6 +15,13 @@ export const empresasAtivasFilters = {
         selected: [],
       },
       {
+        label: "desc_atividade",
+        displayLabel: "Descrição da Atividade",
+        options: [],
+        selected: [],
+        cascadeFrom: ["Grupo"],
+      },
+      {
         label: "mes",
         options: [],
         // Sempre um mês selecionado (fixo em Maio/2026 por padrão) — sem isso o gráfico fica

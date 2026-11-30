@@ -16,6 +16,11 @@ export const anacComparativoFilters = {
         static: true,
         hash: monthHash
       },
+      {
+        label: "GRUPO DE VOO", // Regular / Não regular / Improdutivo, como no Power BI
+        options: [],
+        selected: [],
+      },
     ],
   };
   

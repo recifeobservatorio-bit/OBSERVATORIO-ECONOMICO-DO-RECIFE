@@ -70,6 +70,8 @@ export const routeFiltersMap: Record<string, TabFiltersMap> = {
       geral: portoGeralFilters,
       operacao: portoGeralFilters,
       comparativo: portoComparativoFilters,
+      // a aba na página se chama "passageiro" (singular)
+      passageiro: portoPassageiroFilters,
       passageiros: portoPassageiroFilters,
       // etc. Se quiser mesmo service, ok
     },

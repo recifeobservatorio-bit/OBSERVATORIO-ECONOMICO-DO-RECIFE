@@ -17,10 +17,16 @@ export const rankingPilarFilters = {
         selected: ["Recife"]
       },
       {
+        label: "Dimensão", // Como no Power BI: reduz a lista de pilares
+        options: [],
+        selected: [],
+      },
+      {
         label: "Pilar", // O Mês será preenchido dinamicamente
         options: [], // Deixe vazio para preencher com base nos dados
         selected: ["Inovação e dinamismo econômico"],
-        allowMultiple: false
+        allowMultiple: false,
+        cascadeFrom: ["Dimensão"],
       },
     ],
   };

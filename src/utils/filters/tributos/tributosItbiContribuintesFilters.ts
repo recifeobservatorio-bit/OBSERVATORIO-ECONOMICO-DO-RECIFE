@@ -7,12 +7,23 @@ export const tributosItbiContribuintesFilters = {
       selected: [],
     },
     {
+      label: "ZONA",
+      // como no Power BI
+      options: [],
+      selected: [],
+    },
+    {
       label: "BAIRRO",
       options: [],
       selected: [],
     },
     {
       label: "TIPO DE CONSTRUÇÃO",
+      options: [],
+      selected: [],
+    },
+    {
+      label: "TIPO DE IMÓVEL",
       options: [],
       selected: [],
     },

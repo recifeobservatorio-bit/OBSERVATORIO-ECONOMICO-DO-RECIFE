@@ -13,6 +13,19 @@ export const empresasComparativoClasses = {
         allowMultiple: false,
         hash: monthHash
       },
+      {
+        label: "nome_secao",
+        displayLabel: "Seção",
+        options: [],
+        selected: [],
+      },
+      {
+        label: "Subclasse",
+        displayLabel: "CNAE",
+        options: [],
+        selected: [],
+        cascadeFrom: ["nome_secao"],
+      },
     //   {
     //     label: "Municipio",  
     //     options: [],  

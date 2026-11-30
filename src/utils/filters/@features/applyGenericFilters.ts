@@ -35,9 +35,17 @@ export function applyGenericFilters<T extends Record<string, any>>(
   const additionalFiltersOptions: AdditionalFilter[] =
     filters.additionalFilters?.map((f) => {
 
+      // cascadeFrom: limita as opções às linhas que batem com a seleção dos filtros "pais".
+      const parents = (f.cascadeFrom || [])
+        .map((p) => filters.additionalFilters?.find((x) => x.label === p))
+        .filter((p): p is AdditionalFilter => !!p && p.selected?.length > 0);
+      const source = parents.length
+        ? data.filter((item) => parents.every((p) => p.selected.includes(String(item[p.label]))))
+        : data;
+
       const uniqueValues = f.blocked ? f.options : Array.from(
         new Set(
-          data
+          source
             .map((item) => (item)[f.label])
             .filter((v: string | number) => v !== null && v !== undefined)
         )

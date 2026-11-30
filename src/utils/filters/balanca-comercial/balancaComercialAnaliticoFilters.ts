@@ -16,6 +16,18 @@ export const balancaComercialAnaliticoFilters = {
         options: [],
         selected: [],
       },
+      {
+        label: "tipo",
+        displayLabel: "Ação", // Importação / Exportação, como no Power BI
+        options: [],
+        selected: [],
+      },
+      {
+        label: "Descrição SH4",
+        displayLabel: "Produtos comercializados",
+        options: [],
+        selected: [],
+      },
     ],
   };
   

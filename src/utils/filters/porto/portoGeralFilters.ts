@@ -36,6 +36,11 @@ export const portoGeralFilters = {
         options: [], // Deixe vazio para preencher com base nos dados
         selected: []
       },
+      {
+        label: "Produto", // Como no Power BI; aplicado nas cargas
+        options: [],
+        selected: []
+      },
     ],
   };
   

@@ -17,10 +17,24 @@ export const rankingIndicadorFilters = {
       selected: ["Recife"]
     },
     {
+      // Coluna sem acento no parquet de indicadores
+      label: "Dimensao",
+      displayLabel: "Dimensão",
+      options: [],
+      selected: [],
+    },
+    {
+      label: "Pilar",
+      options: [],
+      selected: [],
+      cascadeFrom: ["Dimensao"],
+    },
+    {
       label: "Indicador", // O Mês será preenchido dinamicamente
       options: [], // Deixe vazio para preencher com base nos dados
       selected: ['Dependência fiscal'],
-      allowMultiple: false
+      allowMultiple: false,
+      cascadeFrom: ["Dimensao", "Pilar"],
     },
   ],
 };

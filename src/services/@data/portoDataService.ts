@@ -51,33 +51,63 @@ export class PortoDataService {
         portoData.fetchAtracacaoAllYears(),
       ]);
 
+      // "Ação" e "Produto" são colunas das CARGAS (não das atracações): ficam fora do
+      // filtro genérico das atracações e são aplicados direto nas cargas.
+      const CARGA_LABELS = ["Ação", "Produto"];
+      const sel = (label: string) => filters?.additionalFilters.find((f) => f.label === label)?.selected ?? [];
+      const acoesSel = sel("Ação");
+      const produtosSel = sel("Produto");
+      // Mesmo nome de produto dos gráficos (getPortoProductNameByCode).
+      const nomeProduto = new Map(
+        (mercadoriaDictionary as any[]).map((m) => [
+          String(m.CDMercadoria),
+          m["Nomenclatura Simplificada Mercadoria"] || m.Mercadoria,
+        ])
+      );
+      const cargaOk = (item: any) =>
+        (!acoesSel.length || acoesSel.includes(String(item["Ação"]))) &&
+        (!produtosSel.length || produtosSel.includes(nomeProduto.get(String(item.CDMercadoria))));
+
+      const atracacaoGeneric = applyGenericFilters(atracacao, filters, CARGA_LABELS);
+      // Opções de Ação/Produto tiradas das cargas do ano (as atracações não têm essas colunas).
+      const idsDoAno = new Set(atracacao.map((a) => a.IDAtracacao));
+      const cargasDoAno = (carga as any[]).filter((c) => idsDoAno.has(c.IDAtracacao) && c["FlagMCOperacaoCarga"]);
+      const opcoesCarga: Record<string, string[]> = {
+        "Ação": Array.from(new Set(cargasDoAno.map((c) => c["Ação"]).filter(Boolean).map(String))).sort(),
+        "Produto": Array.from(
+          new Set(cargasDoAno.map((c) => nomeProduto.get(String(c.CDMercadoria))).filter(Boolean) as string[])
+        ).sort((a, b) => a.localeCompare(b, "pt-BR")),
+      };
       const atracacaoFiltered = {
-        ...applyGenericFilters(atracacao, filters),
+        ...atracacaoGeneric,
+        additionalFiltersOptions: atracacaoGeneric.additionalFiltersOptions.map((f) =>
+          opcoesCarga[f.label] ? { ...f, options: opcoesCarga[f.label] } : f
+        ),
         yearsOptions: computeAvailableYears(atracacaoAllYears, (r: any) => r.Ano),
       };
       const atracacaoIds = new Set(atracacaoFiltered.filteredData.map((atracacao) => atracacao.IDAtracacao));
 
       const cargaFiltered = carga.filter(
-        (item) => atracacaoIds.has(item.IDAtracacao) && item['FlagMCOperacaoCarga']
+        (item) => atracacaoIds.has(item.IDAtracacao) && item['FlagMCOperacaoCarga'] && cargaOk(item)
       );
 
       // Mesmo recorte, ignorando o filtro de Mes — usado só pelos gráficos de linha
       // (CargasAno/OperacaoCargasAno), senão a linha vira um ponto só quando um mês é
       // selecionado. Continua respeitando Porto Atracação/Município/SGUF/Ação.
-      const atracacaoSemMesFiltered = applyGenericFilters(atracacao, filters, ["Mes"]);
+      const atracacaoSemMesFiltered = applyGenericFilters(atracacao, filters, ["Mes", ...CARGA_LABELS]);
       const atracacaoSemMesIds = new Set(atracacaoSemMesFiltered.filteredData.map((atracacao) => atracacao.IDAtracacao));
       const cargaSemMesFiltered = carga.filter(
-        (item) => atracacaoSemMesIds.has(item.IDAtracacao) && item['FlagMCOperacaoCarga']
+        (item) => atracacaoSemMesIds.has(item.IDAtracacao) && item['FlagMCOperacaoCarga'] && cargaOk(item)
       );
 
       const portosSelected = filters?.additionalFilters.find((item) => item.label === "Porto Atracação")?.selected ?? [];
 
       // Mesmo recorte de atracacaoSemMes, mas sem filtro de ano — série histórica completa,
       // usada pelo modo "Ano" do toggle Mês/Ano (CargasAno/OperacaoCargasAno).
-      const atracacaoPorAnoFiltered = applyGenericFilters(atracacaoAllYears, filters, ["Mes"]);
+      const atracacaoPorAnoFiltered = applyGenericFilters(atracacaoAllYears, filters, ["Mes", ...CARGA_LABELS]);
       const atracacaoPorAnoIds = new Set(atracacaoPorAnoFiltered.filteredData.map((atracacao) => atracacao.IDAtracacao));
       const cargaPorAno = carga.filter(
-        (item) => atracacaoPorAnoIds.has(item.IDAtracacao) && item['FlagMCOperacaoCarga']
+        (item) => atracacaoPorAnoIds.has(item.IDAtracacao) && item['FlagMCOperacaoCarga'] && cargaOk(item)
       );
 
       return {

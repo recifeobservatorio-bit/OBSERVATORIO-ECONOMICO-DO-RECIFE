@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import Card from "@/components/@global/cards/Card";
 import SectionIconBadge from "@/components/@global/cards/SectionIconBadge";
@@ -108,9 +108,19 @@ const Linhas = ({ nome, linhas, capita, cor }: { nome: string; linhas: Linha[]; 
   </div>
 );
 
-const PibPainel = ({ data, year, capita = false }: { data: any; year: string; capita?: boolean }) => {
+const REGIAO = "Nome da Grande Região";
+const UF = "Sigla da Unidade da Federação";
+
+const PibPainel = ({ data, year, capita = false, filters }: { data: any; year: string; capita?: boolean; filters?: any }) => {
   const field = capita ? PER_CAPITA : PIB;
   const all: any[] = data?.allData ?? [];
+  // Filtros da lateral, como no Power BI: Região/Estado recortam os gráficos de barras;
+  // um Município (que não seja o Recife) vira a cidade comparada.
+  const sel = (label: string): string[] =>
+    filters?.additionalFilters?.find((f: any) => f.label === label)?.selected ?? [];
+  const regioesSel = sel(REGIAO);
+  const ufsSel = sel(UF);
+  const municipioSel = sel(MUN).find((m) => m !== RECIFE);
   const anoSel = Number(year) || Math.max(0, ...all.map((r) => Number(r.Ano) || 0));
 
   const municipios = useMemo(
@@ -118,6 +128,9 @@ const PibPainel = ({ data, year, capita = false }: { data: any; year: string; ca
     [all]
   );
   const [compare, setCompare] = useState("Fortaleza - CE");
+  useEffect(() => {
+    if (municipioSel) setCompare(municipioSel);
+  }, [municipioSel]);
   const outra = municipios.includes(compare) ? compare : municipios[0] ?? "";
 
   const recife = useMemo(() => serieDo(all, RECIFE, field), [all, field]);
@@ -131,13 +144,22 @@ const PibPainel = ({ data, year, capita = false }: { data: any; year: string; ca
   const rankNE = doAno.filter((r) => r["Nome da Grande Região"] === "Nordeste" && isCapital(r[MUN]) && Number(r[field]) >= valorRecife).length;
   const rankPE = doAno.filter((r) => r["Sigla da Unidade da Federação"] === "PE" && Number(r[field]) >= valorRecife).length;
 
+  const doAnoRecorte = useMemo(
+    () =>
+      doAno.filter(
+        (r) => (!regioesSel.length || regioesSel.includes(r[REGIAO])) && (!ufsSel.length || ufsSel.includes(r[UF]))
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [doAno, regioesSel.join("|"), ufsSel.join("|")]
+  );
+
   const barrasMunicipios = useMemo(
-    () => doAno.map((r) => ({ group: r[MUN], pib: Number(r[field]) || 0 })).sort((a, b) => b.pib - a.pib).slice(0, 100),
-    [doAno, field]
+    () => doAnoRecorte.map((r) => ({ group: r[MUN], pib: Number(r[field]) || 0 })).sort((a, b) => b.pib - a.pib).slice(0, 100),
+    [doAnoRecorte, field]
   );
   const barrasCapitais = useMemo(
-    () => doAno.filter((r) => isCapital(r[MUN])).map((r) => ({ group: r[MUN], pib: Number(r[field]) || 0 })).sort((a, b) => b.pib - a.pib),
-    [doAno, field]
+    () => doAnoRecorte.filter((r) => isCapital(r[MUN])).map((r) => ({ group: r[MUN], pib: Number(r[field]) || 0 })).sort((a, b) => b.pib - a.pib),
+    [doAnoRecorte, field]
   );
 
   const nomeOutra = outra.replace(/ - /, " - ");

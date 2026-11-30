@@ -14,6 +14,23 @@ export const aenaFilters = {
         options: [], // Deixe vazio para preencher com base nos dados
         selected: ["Recife"],
       },
+      {
+        label: "Classificacao da Viagem",
+        displayLabel: "Classificação da Viagem",
+        options: [],
+        selected: [],
+      },
+      {
+        label: "Escala",
+        displayLabel: "Conexão Passageiros",
+        options: [],
+        selected: [],
+      },
+      {
+        label: "Tipo", // Embarque / Desembarque
+        options: [],
+        selected: [],
+      },
     ],
   };
   

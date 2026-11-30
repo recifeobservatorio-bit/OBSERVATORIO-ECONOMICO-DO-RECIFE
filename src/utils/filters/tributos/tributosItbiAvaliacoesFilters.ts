@@ -7,7 +7,24 @@ export const tributosItbiAvaliacoesFilters = {
       selected: [],
     },
     {
+      label: "ZONA",
+      // como no Power BI
+      options: [],
+      selected: [],
+    },
+    {
       label: "BAIRRO",
+      options: [],
+      selected: [],
+    },
+    {
+      label: "TIPO DE IMÓVEL",
+      options: [],
+      selected: [],
+    },
+    {
+      label: "USO DO IMÓVEL",
+      // tipo de ocupação (Residencial / Comercial)
       options: [],
       selected: [],
     },

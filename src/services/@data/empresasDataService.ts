@@ -216,8 +216,13 @@ export class EmpresasDataService {
       empresasData.fetchAllYearsFechadas(),
     ]);
 
-    const filteredDataAbertas = { ...applyGenericFilters(fetchDataAbertas, filters), yearsOptions: computeAvailableYears(allYearsAbertas, (r: any) => r.Ano) };
+    // "Opção MEI" só existe nas fechadas: nas abertas é ignorado (senão elas zeram).
+    const filteredDataAbertas = { ...applyGenericFilters(fetchDataAbertas, filters, ["Opção MEI"]), yearsOptions: computeAvailableYears(allYearsAbertas, (r: any) => r.Ano) };
     const filteredDataFechadas = { ...applyGenericFilters(fetchDataFechadas, filters), yearsOptions: computeAvailableYears(allYearsFechadas, (r: any) => r["Ano de Baixa"]) };
+    const opcoesMei = filteredDataFechadas.additionalFiltersOptions.find((f) => f.label === "Opção MEI")?.options ?? [];
+    filteredDataAbertas.additionalFiltersOptions = filteredDataAbertas.additionalFiltersOptions.map((f) =>
+      f.label === "Opção MEI" ? { ...f, options: opcoesMei } : f
+    );
 
     return {
       empresas: {

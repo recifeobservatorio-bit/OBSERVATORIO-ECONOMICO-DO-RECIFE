@@ -58,6 +58,8 @@ function getItbiFilters(filters: Filters) {
     construcoes: get("TIPO DE CONSTRUÇÃO"),
     usos: get("USO DO IMÓVEL"),
     logradouros: get("LOGRADOURO"),
+    zonas: get("ZONA"),
+    tiposImovel: get("TIPO DE IMÓVEL"),
   };
 }
 
@@ -72,6 +74,8 @@ function applyItbiFilters(rows: any[], f: ReturnType<typeof getItbiFilters>, yea
     if (f.construcoes.length && !f.construcoes.includes(r.tipo_construcao)) return false;
     if (f.usos.length && !f.usos.includes(r.tipo_ocupacao)) return false;
     if (f.logradouros.length && !f.logradouros.includes(r.logradouro)) return false;
+    if (f.zonas.length && !f.zonas.includes(r.zona)) return false;
+    if (f.tiposImovel.length && !f.tiposImovel.includes(r.tipo_imovel)) return false;
     return true;
   });
 }
@@ -380,6 +384,8 @@ export class TributosDataService {
         { label: "TIPO DE CONSTRUÇÃO", options: Array.from(new Set(allRows.map((r) => r.tipo_construcao).filter((v) => v != null))).sort() },
         { label: "USO DO IMÓVEL", options: Array.from(new Set(allRows.map((r) => r.tipo_ocupacao).filter((v) => v != null))).sort() },
         { label: "LOGRADOURO", options: Array.from(new Set(allRows.map((r) => r.logradouro).filter((v) => v != null))).sort() },
+        { label: "ZONA", options: Array.from(new Set(allRows.map((r) => r.zona).filter((v) => v))).sort() },
+        { label: "TIPO DE IMÓVEL", options: Array.from(new Set(allRows.map((r) => r.tipo_imovel).filter((v) => v))).sort() },
       ];
       const yearsOptions = computeAvailableYears(allRows, (r) => r.ano);
 
