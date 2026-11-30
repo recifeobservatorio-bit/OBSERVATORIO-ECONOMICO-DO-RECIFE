@@ -15,7 +15,8 @@ export const portoComparativoFilters = {
         selected: []
       },
       {
-        label: "SGUF", // O Mês será preenchido dinamicamente
+        label: "SGUF", // sigla da UF do porto (coluna da ANTAQ)
+        displayLabel: "Estado",
         options: [], // Deixe vazio para preencher com base nos dados
         selected: []
       },
