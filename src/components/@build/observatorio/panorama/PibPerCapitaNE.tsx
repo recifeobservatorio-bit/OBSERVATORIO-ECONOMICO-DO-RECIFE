@@ -33,12 +33,17 @@ const PER_CAPITA_FIELD = "Produto Interno Bruto per capita,  a preços correntes
 
 const PibPerCapitaNE = ({ year }: { year: string }) => {
   const [chartData, setChartData] = useState<any[] | null>(null);
+  const [anoUsado, setAnoUsado] = useState(year);
 
   useEffect(() => {
     setChartData(null);
     new PibData(year).fetchProcessedData().then((rows: any[]) => {
+      // O PIB do IBGE sai com ~2 anos de atraso: usa o último ano disponível até o escolhido.
+      const anos = rows.map((r) => Number(r.Ano)).filter((a) => a && a <= Number(year));
+      const ano = String(anos.length ? Math.max(...anos) : year);
+      setAnoUsado(ano);
       const capitais = rows.filter((r) => {
-        if (String(r.Ano) !== year || r["Nome da Grande Região"] !== "Nordeste") return false;
+        if (String(r.Ano) !== ano || r["Nome da Grande Região"] !== "Nordeste") return false;
         const municipioUf = String(r["Município - UF"] || "");
         const parts = municipioUf.split(" - ");
         const uf = parts[parts.length - 1];
@@ -61,10 +66,10 @@ const PibPerCapitaNE = ({ year }: { year: string }) => {
   if (!chartData) return <GraphSkeleton />;
 
   return (
-    <PanoramaCard title="Recife: Maior PIB per capita entre as capitais do NE">
+    <PanoramaCard title={`PIB per capita das capitais do NE (${anoUsado})`} source="Fonte: IBGE">
       {chartData.length === 0 ? (
         <p className="text-center text-sm text-gray-500 dark:text-gray-400 py-8">
-          Sem dados de PIB per capita para {year}.
+          Sem dados de PIB per capita para {anoUsado}.
         </p>
       ) : (
         <VerticalScrollableBarChart

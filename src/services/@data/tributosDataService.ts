@@ -136,6 +136,8 @@ function processItbiAvaliacoes(rows: any[], rowsSemMes: any[] = rows, rowsPorAno
     { title: "Maior avaliação", value: parseFloat(maior.toFixed(2)) },
     { title: "Valor médio (mediana)", value: parseFloat(valorMedio.toFixed(2)) },
     { title: "Total de transações", value: rows.length },
+    // "Total Negociado" do Power BI: soma dos valores de avaliação do recorte.
+    { title: "Total negociado", value: parseFloat(valores.reduce((s, v) => s + v, 0).toFixed(2)) },
   ];
 
   const byMonth = groupBy(rows, (r) => String(getItbiMonth(r)));

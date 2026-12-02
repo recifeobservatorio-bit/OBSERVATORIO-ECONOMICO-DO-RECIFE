@@ -64,9 +64,14 @@ export class AeroportoDataService implements Service<AeroportoDataResult> {
       yearsOptions: computeAvailableYears(cargasAllYears, (r: any) => r.Ano),
     };
 
+    // Cards de Ranking (como no Power BI): todos os aeroportos da AENA, com os mesmos
+    // filtros de ano/mês/tipo, só sem o filtro de aeroporto.
+    const rankingPassageiros = applyGenericFilters(passageiros, filters, ["Aeroporto"]).filteredData;
+    const rankingCargas = applyGenericFilters(cargas, filters, ["Aeroporto", ...soPassageiros]).filteredData;
+
     return {
-      passageiros: passageirosFiltered,
-      cargas: cargasFiltered, 
+      passageiros: { ...passageirosFiltered, rankingData: rankingPassageiros },
+      cargas: { ...cargasFiltered, rankingData: rankingCargas }, 
       id: 'aena' 
     } as AenaAeroportoData;
   }

@@ -21,12 +21,16 @@ export interface AenaAeroportoData {
 export interface AenaPassageirosData extends DataWithFilters<AenaPassageirosHeaders> {
   reduce(arg0: (total: number, item: AenaPassageirosHeaders) => number, arg1: number): number;
   rawDataPassageiros: AenaPassageirosHeaders[];
+  /** Todos os aeroportos (sem filtro de aeroporto), para o card de Ranking. */
+  rankingData?: AenaPassageirosHeaders[];
 }
 
 export interface AenaCargasData extends DataWithFilters<AenaCargasHeaders> {
   reduce(arg0: (total: number, item: AenaCargasHeaders) => number, arg1: number): number;
   reduce(arg0: (total: number, item: AenaCargasHeaders) => number, arg1: number): number;
   rawDataCargas: AenaCargasHeaders[];
+  /** Todos os aeroportos (sem filtro de aeroporto), para o card de Ranking. */
+  rankingData?: AenaCargasHeaders[];
 }
 
 export type AeroportoDataResult = AnacAeroportoData | AenaAeroportoData;

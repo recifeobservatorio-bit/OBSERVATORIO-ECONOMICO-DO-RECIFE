@@ -11,6 +11,8 @@ import GraphSkeleton from "@/components/random_temp/GraphSkeleton";
 import { useDashboard } from "@/context/DashboardContext";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
+import RankingAena from "@/components/@build/observatorio/cards/aeroporto/aena/RankingAena";
+
 import cardsCargas from "./@imports/carga/cards";
 import chartsCargas from "./@imports/carga/charts";
 import cardsPassageiros from "./@imports/passageiro/cards";
@@ -18,7 +20,7 @@ import chartsPassageiros from "./@imports/passageiro/charts";
 
 
 const AenaPage = ({ months, year }: { months: number; year: string }) => {
-  const { data, isLoading } = useDashboard();
+  const { data, isLoading, filters } = useDashboard();
   const [filteredPassageiros, setFilteredPassageiros] = useState<AenaPassageirosHeaders[]>([]);
 const [filteredCargas, setFilteredCargas] = useState<AenaCargasHeaders[]>([]);
   const [filteredPassageirosSemMes, setFilteredPassageirosSemMes] = useState<AenaPassageirosHeaders[]>([]);
@@ -65,6 +67,11 @@ const [filteredCargas, setFilteredCargas] = useState<AenaCargasHeaders[]>([]);
             color={ColorPalette.default[index]}
           />
         ))}
+        <RankingAena
+          passageiros={(data as any)?.passageiros?.rankingData ?? []}
+          cargas={(data as any)?.cargas?.rankingData ?? []}
+          aeroporto={(filters as any)?.additionalFilters?.find((f: any) => f.label === "Aeroporto")?.selected?.[0] ?? "Recife"}
+        />
       </div>
 
       {/* Gráficos de Passageiros e Cargas */}

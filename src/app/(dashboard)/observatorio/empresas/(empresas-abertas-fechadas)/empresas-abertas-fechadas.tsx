@@ -10,6 +10,8 @@ import { geralAccFieldFunction } from "@/functions/process_data/observatorio/rai
 import { getUniqueValues } from "@/utils/filters/@global/getUniqueValues";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
+import AbertasFechadasMunicipio from "@/components/@build/observatorio/cards/empresas/empresas-abertas-fechadas/AbertasFechadasMunicipio";
+
 import cards from "./@imports/cards";
 import charts from "./@imports/charts";
 import ErrorBoundary from "@/utils/loader/errorBoundary";
@@ -98,6 +100,9 @@ const ComparativoClasses = ({
         placeholder="Digite para buscar um município"
         notFoundMessage="Nenhum município encontrado"
       />
+
+      {/* Card do Power BI: Recife sempre visível, e o município comparado ao lado. */}
+      <AbertasFechadasMunicipio data={chartData} municipios={tempFiltred.length ? tempFiltred : ["Recife - PE"]} />
 
       <div className="mb-2">
         <SelectCompare

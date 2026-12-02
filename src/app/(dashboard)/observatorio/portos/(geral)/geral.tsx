@@ -12,6 +12,8 @@ import GraphSkeleton from "@/components/random_temp/GraphSkeleton";
 import ErrorBoundary from "@/utils/loader/errorBoundary";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
+import TotalizadoresPortos from "@/components/@build/observatorio/cards/porto/TotalizadoresPortos";
+
 import charts from "./@imports/charts";
 import maps from "./@imports/maps";
 import tables from "./@imports/tables";
@@ -79,8 +81,10 @@ const Geral = ({
         </SortableDiv>
       </div>
 
-      <div className="z-0 min-w-0">
-        <div className="bg-white dark:bg-[#0C1A28] shadow-md rounded-lg p-4 w-full h-full overflow-x-hidden flex flex-col relative">
+      <div className="z-0 min-w-0 flex flex-col gap-4">
+        {/* Card "Principais Totalizadores" do Power BI, acima do mapa como lá. */}
+        <TotalizadoresPortos />
+        <div className="bg-white dark:bg-[#0C1A28] shadow-md rounded-lg p-4 w-full flex-1 overflow-x-hidden flex flex-col relative">
           <SectionIconBadge icon={<PortosIcon />} />
           <Component data={data.coords || []} />
         </div>

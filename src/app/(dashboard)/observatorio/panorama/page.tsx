@@ -8,6 +8,8 @@ import EmpregosMovimentacao from "@/components/@build/observatorio/panorama/Empr
 import EmpresasPorGrupo from "@/components/@build/observatorio/panorama/EmpresasPorGrupo";
 import IpcaMensal from "@/components/@build/observatorio/panorama/IpcaMensal";
 import PanoramaFilters from "@/components/@build/observatorio/panorama/PanoramaFilters";
+import PibPerCapitaNE from "@/components/@build/observatorio/panorama/PibPerCapitaNE";
+import RankingCompetitividade from "@/components/@build/observatorio/panorama/RankingCompetitividade";
 import TaxaSelic from "@/components/@build/observatorio/panorama/TaxaSelic";
 import FitToScreen from "@/components/@global/features/FitToScreen";
 import ErrorBoundary from "@/utils/loader/errorBoundary";
@@ -24,7 +26,7 @@ const PanoramaPage = () => {
 
       <PanoramaFilters year={year} onYearChange={setYear} />
       <p className="text-center text-xs text-gray-500 dark:text-gray-400 -mt-4 mb-2">
-        O filtro afeta Empregos, Balança Comercial, Empresas e Aeroportos. IPCA e Taxa Selic mostram a série histórica completa.
+        O filtro afeta Empregos, Balança Comercial, Empresas, Aeroportos e PIB (último ano disponível). IPCA, Taxa Selic e Ranking mostram a série histórica completa.
       </p>
 
       <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -45,6 +47,13 @@ const PanoramaPage = () => {
         </ErrorBoundary>
         <ErrorBoundary>
           <AeroportoMovimentacao year={year} />
+        </ErrorBoundary>
+        {/* Como no Power BI: PIB per capita das capitais do NE e Ranking de Competitividade. */}
+        <ErrorBoundary>
+          <PibPerCapitaNE year={year} />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <RankingCompetitividade />
         </ErrorBoundary>
       </div>
     </div>
