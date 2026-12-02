@@ -60,6 +60,9 @@ const VerticalScrollableBarChart = ({
   highlightValues = ["Recife"],
   highlightColor,
   maxBarSize,
+  // false: não esmaece as outras barras quando o filtro da dimensão tem seleção
+  // (ex.: portos do país inteiro com Recife/Suape já marcados por padrão).
+  emphasis = true,
 }: any) => {
   const chartId = useId();
   const { crossFilterActive, visibleData, select, emphasisOpacity } = useChartCrossFilter(
@@ -67,7 +70,7 @@ const VerticalScrollableBarChart = ({
     data,
     (entry: any) => entry[xKey],
     title,
-    { emphasis: true }
+    { emphasis }
   );
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
