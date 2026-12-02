@@ -6,6 +6,7 @@ import L from "leaflet";
 import { PortoCoordHeaders } from "@/@types/observatorio/@fetch/porto";
 import { useOptionalDashboard } from "@/context/DashboardContext";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
+import WithChartMenu from "@/components/@global/features/WithChartMenu";
 import { observeMapResize } from "../../observeMapResize";
 
 // Enquadramento inicial: o território brasileiro (Roraima ao Chuí, Acre a
@@ -217,6 +218,8 @@ export default function PortoLocalizacao({ data }: PortoLocalizacaoProps) {
   }, [data?.[0], data?.[1]]);
 
   return (
+    // Menu "•••" como nos gráficos
+    <WithChartMenu title="Carga dos portos por Localização" fill>
     <div className="w-full h-full flex flex-col dark:bg-[#0C1A28]">
       <div className="flex w-full justify-center mb-2 text-lg dark:text-gray-200">
         <strong>Carga dos portos por Localização</strong>
@@ -225,5 +228,6 @@ export default function PortoLocalizacao({ data }: PortoLocalizacaoProps) {
           única fica com no mínimo 420px. */}
       <div ref={mapRef} className="bi-map-fill flex-1" style={{ minHeight: "420px", width: "100%" }} />
     </div>
+    </WithChartMenu>
   );
 }

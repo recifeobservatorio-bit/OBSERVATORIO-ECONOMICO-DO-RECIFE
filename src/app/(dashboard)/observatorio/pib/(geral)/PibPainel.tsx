@@ -7,6 +7,7 @@ import SectionIconBadge from "@/components/@global/cards/SectionIconBadge";
 import LineChart from "@/components/@global/charts/LineChart";
 import VerticalScrollableBarChart from "@/components/@global/charts/VerticalScrollableBarChart";
 import ChartGrabber from "@/components/@global/features/ChartGrabber";
+import WithChartMenu from "@/components/@global/features/WithChartMenu";
 import FitToScreen from "@/components/@global/features/FitToScreen";
 import { PibIcon } from "@/components/@global/icons/sectionIcons";
 import { isCapital } from "@/functions/process_data/observatorio/pib/geral/pibCapitais";
@@ -49,6 +50,8 @@ const serieDo = (rows: any[], municipio: string, field: string): Linha[] => {
 const CELULA: React.CSSProperties = { whiteSpace: "nowrap", fontSize: 11, lineHeight: "16px" };
 
 const TabelaAnual = ({ titulo, linhas, destaque }: { titulo: string; linhas: Linha[]; destaque?: boolean }) => (
+  // Menu "•••" como nos gráficos
+  <WithChartMenu title={titulo} fill>
   <div className="flex flex-col h-full min-h-0">
     <h3 className={`bi-chart-title text-center font-semibold ${destaque ? "!bg-[#E66C37]" : ""}`}>{titulo}</h3>
     <div className="flex-1 min-h-[220px] max-h-[330px] overflow-auto">
@@ -74,6 +77,7 @@ const TabelaAnual = ({ titulo, linhas, destaque }: { titulo: string; linhas: Lin
       </table>
     </div>
   </div>
+  </WithChartMenu>
 );
 
 // bi-no-fill: altura fixa — dois gráficos empilhados no mesmo card faziam o

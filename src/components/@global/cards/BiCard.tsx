@@ -2,6 +2,8 @@
 
 import React from "react";
 
+import WithChartMenu from "@/components/@global/features/WithChartMenu";
+
 // Card compacto estilo BI (Power BI): ícone + título à esquerda, métrica
 // grande opcional à direita, gráfico no meio, fonte pequena no rodapé.
 // Generalização do PanoramaCard original para uso em qualquer página do
@@ -44,7 +46,10 @@ const BiCard = ({
         )}
       </div>
       {subtitle && <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-1">{subtitle}</p>}
-      <div className="chart-wrapper flex-1">{children}</div>
+      <div className="chart-wrapper flex-1">
+        {/* Menu "•••" como nos outros gráficos */}
+        <WithChartMenu title={title}>{children}</WithChartMenu>
+      </div>
       {source && (
         <p className="text-[9px] text-gray-400 dark:text-gray-500 w-full text-left mt-1">{source}</p>
       )}

@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+import WithChartMenu from "@/components/@global/features/WithChartMenu";
 import { observeMapResize } from "../observeMapResize";
 
 const UF_POR_CODIGO: Record<string, string> = {
@@ -142,6 +143,8 @@ export default function BrazilCapagMap({ municipioSelecionado, onSelectMunicipio
   }, []);
 
   return (
+    // Menu "•••" como nos gráficos
+    <WithChartMenu title="Mapa CAPAG" fill>
     <div className="w-full h-full flex flex-col">
       <div className="bi-chart-title flex justify-between items-center">
         <strong className="text-[15px] font-semibold">Selecione um município para comparar</strong>
@@ -164,5 +167,6 @@ export default function BrazilCapagMap({ municipioSelecionado, onSelectMunicipio
           branco embaixo do mapa. Fora do modo tela única: mínimo de 420px. */}
       <div ref={mapDivRef} className="bi-map-fill flex-1" style={{ minHeight: "420px", width: "100%" }} />
     </div>
+    </WithChartMenu>
   );
 }

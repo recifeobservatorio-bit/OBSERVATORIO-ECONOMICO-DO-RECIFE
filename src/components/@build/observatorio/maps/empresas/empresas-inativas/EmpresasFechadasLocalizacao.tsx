@@ -5,6 +5,7 @@ import L from "leaflet";
 
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 import { colorGroupHash, GroupType } from "@/utils/hashs/colorGroupHash";
+import WithChartMenu from "@/components/@global/features/WithChartMenu";
 import { observeMapResize } from "../../observeMapResize";
 
 const LIMITES_BRASIL: L.LatLngBoundsExpression = [
@@ -149,6 +150,8 @@ export default function EmpresasFechadas({ data }: CapitaisLocalizacaoProps) {
 }, [data]);
 
   return (
+    // Menu "•••" como nos gráficos
+    <WithChartMenu title="Localização de Empresas Inativas" fill>
     <div className="w-full h-full flex flex-col">
       <div className="flex w-full justify-center mb-1 text-base">
         <strong>Localização de Empresas Inativas</strong>
@@ -164,5 +167,6 @@ export default function EmpresasFechadas({ data }: CapitaisLocalizacaoProps) {
           única fica com no mínimo 420px. */}
       <div ref={mapRef} className="bi-map-fill flex-1" style={{ minHeight: "420px", width: "100%" }} />
     </div>
+    </WithChartMenu>
   );
 }

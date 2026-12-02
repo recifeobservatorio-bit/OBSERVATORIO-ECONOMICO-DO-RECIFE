@@ -7,6 +7,7 @@ import { useOptionalDashboard } from "@/context/DashboardContext";
 import { processDesempregoTaxaCapital } from "@/functions/process_data/observatorio/empregos/desemprego/desempregoTaxaCapital";
 import { capitaisCoordsDicts } from "@/utils/dicts/empregos/desemprego/capitaisCoordsDicts";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
+import WithChartMenu from "@/components/@global/features/WithChartMenu";
 import { observeMapResize } from "../../observeMapResize";
 
 const LIMITES_BRASIL: L.LatLngBoundsExpression = [
@@ -192,11 +193,14 @@ export default function CapitaisLocalizacao({ data }: CapitaisLocalizacaoProps) 
 }, [data]);
 
   return (
+    // Menu "•••" como nos gráficos
+    <WithChartMenu title="Taxa das capitais por Localização" fill>
     <div className="w-full h-full">
       <div className="flex w-full justify-center mb-2 text-lg">
         <strong>Taxa das capitais por Localização</strong>
       </div>
       <div ref={mapRef} style={{ height: "400px", width: "100%" }} />
     </div>
+    </WithChartMenu>
   );
 }

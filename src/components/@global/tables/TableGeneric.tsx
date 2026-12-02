@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 
+import WithChartMenu from "@/components/@global/features/WithChartMenu";
 import { ArrowIcon } from "@/components/random_temp/Sidebar";
 
 interface PaginatedTableProps {
@@ -88,6 +89,8 @@ const TableGeneric: React.FC<PaginatedTableProps> = ({
   };
 
   return (
+    // Menu "•••" em toda tabela (se já estiver dentro de um ChartGrabber, não duplica).
+    <WithChartMenu title={typeof title === "string" ? title : undefined}>
     <div className="bg-none">
       <div className={`bi-table overflow-hidden flex flex-col rounded-lg h-full`} style={{ backgroundColor: `${color}` }}>
         <div className="mb-4 flex-1">
@@ -217,6 +220,7 @@ const TableGeneric: React.FC<PaginatedTableProps> = ({
         </div>
       </div>
     </div>
+    </WithChartMenu>
   );
 };
 

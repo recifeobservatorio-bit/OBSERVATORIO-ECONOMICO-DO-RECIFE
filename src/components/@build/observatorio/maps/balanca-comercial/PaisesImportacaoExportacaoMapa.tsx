@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 
 import { paisesCoordsDicts } from "@/utils/dicts/balanca-comercial/paisesCoordsDicts";
+import WithChartMenu from "@/components/@global/features/WithChartMenu";
 import { observeMapResize } from "../observeMapResize";
 
 // Mapa do Power BI "<Município> - Importação e Exportação" (Balança Comparativo):
@@ -79,6 +80,8 @@ export default function PaisesImportacaoExportacaoMapa({ data = [], municipio }:
   }, [porPais]);
 
   return (
+    // Menu "•••" como nos gráficos
+    <WithChartMenu title={municipio ? `${municipio} - Importação e Exportação` : "Importação e Exportação"} fill>
     <div className="w-full h-full">
       <div className="flex w-full justify-center mb-2 text-lg">
         <strong>{municipio ? `${municipio} - Importação e Exportação` : "Selecione um município para comparar"}</strong>
@@ -89,5 +92,6 @@ export default function PaisesImportacaoExportacaoMapa({ data = [], municipio }:
       </div>
       <div ref={mapRef} style={{ height: "380px", width: "100%" }} />
     </div>
+    </WithChartMenu>
   );
 }

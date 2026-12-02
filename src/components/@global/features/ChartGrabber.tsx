@@ -6,13 +6,20 @@ import { useExcalidraw } from "@/components/@global/excalidraw/context/useContex
 import { useDashboard } from "@/context/DashboardContext";
 
 import OptionsMenu from "./OptionsMenu";
+import { InsideChartGrabberContext } from "./chartGrabberContext";
 
 const ChartGrabber = ({
   children,
   left,
+  title,
+  fill = false,
 }: {
   children: React.ReactNode;
   left?: boolean;
+  /** Título do visual (usado em "esconder" e no nome da imagem). Se ausente, vem de children.props.title. */
+  title?: string;
+  /** Repassa a altura (mapas que esticam até o fim da coluna do painel). */
+  fill?: boolean;
 }) => {
   const { filters, hiddenCharts, addHiddenChart } = useDashboard();
   const { addChartToExcalidraw } = useExcalidraw();
@@ -34,6 +41,10 @@ const ChartGrabber = ({
   const chartIsHidden = hiddenCharts.find((chart) => chart.title === chartTitle)
 
   useEffect(() => {
+    if (title) {
+      setChartTitle(title);
+      return;
+    }
     React.Children.forEach(children, (child) => {
       if (React.isValidElement(child)) {
         if (child.props.title) {
@@ -44,7 +55,7 @@ const ChartGrabber = ({
         }
       }
     });
-  }, [children]);
+  }, [children, title]);
 
   useEffect(() => {
     if (chartRef.current) {
@@ -192,10 +203,10 @@ const ChartGrabber = ({
   };
 
   return (
-    <div className="w-full">
+    <div className={`w-full ${fill ? "h-full flex flex-col" : ""}`}>
       <div
         ref={chartRef}
-        className={`chart-container relative ${
+        className={`chart-container relative ${fill ? "flex-1 min-h-0" : ""} ${
           isFullScreen ? "flex items-center justify-center pr-4 pl-4" : ""
         }`}
       >
@@ -209,8 +220,8 @@ const ChartGrabber = ({
             onAddToExcalidraw={handleAddToExcalidraw}
           />
         </div>
-        <div className={`${isFullScreen ? "w-[80%]" : ""} z-10`}>
-          {children}
+        <div className={`${isFullScreen ? "w-[80%]" : ""} z-10 ${fill ? "h-full" : ""}`}>
+          <InsideChartGrabberContext.Provider value={true}>{children}</InsideChartGrabberContext.Provider>
         </div>
       </div>
         
