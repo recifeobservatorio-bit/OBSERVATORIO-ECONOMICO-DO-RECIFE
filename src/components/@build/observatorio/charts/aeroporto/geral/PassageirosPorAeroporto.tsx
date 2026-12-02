@@ -4,7 +4,7 @@ import React from "react";
 
 import { AnacGeralHeaders } from "@/@types/observatorio/@fetch/aeroporto";
 import { ChartBuild } from "@/@types/observatorio/shared";
-import HorizontalScrollableBarChart from "@/components/@global/charts/HorizontalScrollableBarChart";
+import VerticalScrollableBarChart from "@/components/@global/charts/VerticalScrollableBarChart";
 import ChartGrabber from "@/components/@global/features/ChartGrabber";
 import { processPassageirosPorAeroporto } from "@/functions/process_data/observatorio/aeroporto/geral/charts/passageirosPorAeroporto";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
@@ -19,14 +19,16 @@ const PassageirosPorAeroporto = ({
   return (
     <div className="chart-wrapper">
       <ChartGrabber>
-        <HorizontalScrollableBarChart
+        {/* Barras deitadas, igual a "Carga por Aeroporto" e "Decolagens por Aeroporto":
+            em pé, os nomes ficavam inclinados e espremidos. */}
+        <VerticalScrollableBarChart
           data={chartData}
           title={title}
-          xKey="aeroporto"
-          bars={[{ dataKey: "total", name: "Passageiros" }]}
           colors={ColorPalette.default}
-          widthMultiply={130}
-          height={500}
+          xKey="aeroporto"
+          left={10}
+          bars={[{ dataKey: "total", name: "Passageiros" }]}
+          heightPerCategory={50}
         />
       </ChartGrabber>
     </div>

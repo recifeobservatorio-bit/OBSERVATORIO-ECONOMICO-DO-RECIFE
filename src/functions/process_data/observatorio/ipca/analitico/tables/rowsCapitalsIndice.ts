@@ -1,12 +1,17 @@
 import { IpcaGrupoHeaders } from "@/@types/observatorio/@fetch/ipca";
 
+/** Último mês presente na base de tabelas para a capital (0 se não houver). */
+export const latestTableMonth = (data: IpcaGrupoHeaders[], capital: string) =>
+  data.reduce((acc, obj: any) => (obj["Capital"] === capital ? Math.max(acc, Number(obj["MÊS"]) || 0) : acc), 0);
+
 export const rowsCapitalsIndice = (
   data: IpcaGrupoHeaders[],
   capital: string,
 ) => {
-  const recentMonth = data.reduce((acc, obj) => acc = acc > obj["MÊS"] ? acc : obj["MÊS"], 0)
+  // Último mês com dados desta capital (comparação numérica; o MÊS pode vir como texto/BigInt).
+  const recentMonth = latestTableMonth(data, capital);
 
-  const filteredData = data.filter((item) => item["MÊS"] === recentMonth && item["Capital"] === capital);
+  const filteredData = data.filter((item) => Number(item["MÊS"]) === recentMonth && item["Capital"] === capital);
 
   const aggregatedData = filteredData.reduce((acc: { [grupo: string]: {GRUPO: string, VARIAÇÃO_MENSAL: number, VARIAÇÃO_ACUMULADA: number, PESO_TOTAL: number} }, item: any) => {
     const grupo = item["Grupo"];

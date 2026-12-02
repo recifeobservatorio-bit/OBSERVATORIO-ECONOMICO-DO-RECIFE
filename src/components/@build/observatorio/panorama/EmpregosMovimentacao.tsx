@@ -21,6 +21,8 @@ const EmpregosMovimentacao = ({ year }: { year: string }) => {
       let demissoes = 0;
       let saldos = 0;
       for (const r of rows) {
+        // A base do CAGED tem todos os municípios: o Panorama é só do Recife.
+        if (r["Municipio"] !== "Recife-PE") continue;
         admissoes += Number(r["Admissões"]) || 0;
         demissoes += Number(r["Demissões"]) || 0;
         saldos += Number(r["Saldos"]) || 0;

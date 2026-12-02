@@ -12,7 +12,7 @@ const EmpresasVariacaoInativasRecente = ({
 
   // 'mesFiltrado' respeita o filtro de mês selecionado — 'mesPast' é o ano anterior inteiro,
   // por mês. Com um mês específico selecionado, compara com o MESMO mês do ano anterior;
-  // sem filtro de mês, compara o ano todo (atual) com o ano anterior inteiro.
+  // sem filtro de mês, compara o ano até agora com o MESMO PERÍODO do ano anterior.
   const monthsData = Object.keys(data['mesFiltrado'])
   const mesEspecifico = monthsData.length === 1
 
@@ -28,9 +28,9 @@ const EmpresasVariacaoInativasRecente = ({
 
   const pastMonthValor = mesEspecifico
     ? mesPast[curMonthData]
-    : Object.values(mesPast).reduce((acc: number, v: any) => acc + v, 0)
+    : monthsData.reduce((acc: number, m: string) => acc + (Number(mesPast[m]) || 0), 0)
 
-  const curMonthName = mesEspecifico ? monthLongName(+curMonthData) : 'Ano'
+  const curMonthName = mesEspecifico ? monthLongName(+curMonthData) : `até ${monthLongName(+curMonthData)}`
 
   const chartData = pastMonthValor
     ? (((curMonthValor - pastMonthValor) / pastMonthValor) * 100).toFixed(2)

@@ -263,8 +263,17 @@ function processComparativo(rows: any[], barRows: any[], municipio?: string | nu
   };
 }
 
-// Soma do nº de postos pesquisados (card "Quantidade de postos pesquisados").
-const somaPostos = (rs: any[]) => rs.reduce((s, r) => s + (Number(r["NÚMERO DE POSTOS PESQUISADOS"]) || 0), 0);
+// Card "Quantidade de postos pesquisados": como no Power BI, é o nº de postos do MÊS
+// (o último mês do recorte filtrado). Somar os 12 meses contava o mesmo posto 12 vezes.
+const somaPostos = (rs: any[]) => {
+  if (!rs.length) return 0;
+  const ultimo = rs.reduce((m, r) => Math.max(m, getMonth(r)), -1);
+  return rs
+    .filter((r) => getMonth(r) === ultimo)
+    .reduce((s, r) => s + (Number(r["NÚMERO DE POSTOS PESQUISADOS"]) || 0), 0);
+};
+// Mês do card de postos (ex.: "Jun"), para o subtítulo dizer de quando é o número.
+const mesPostos = (rs: any[]) => (rs.length ? MESES[rs.reduce((m, r) => Math.max(m, getMonth(r)), 0)] : "");
 
 function processRegional(rows: any[], allRows: any[], rowsSemMes: any[] = rows) {
   const byRegiao = groupBy(rows, (r) => r["REGIÃO"]);
@@ -305,7 +314,7 @@ function processRegional(rows: any[], allRows: any[], rowsSemMes: any[] = rows) 
     return entry;
   });
 
-  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes, totalPostos: somaPostos(rows) };
+  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes, totalPostos: somaPostos(rows), mesPostos: mesPostos(rows) };
 }
 
 function processEstadual(rows: any[], allRows: any[], rowsSemMes: any[] = rows) {
@@ -351,7 +360,7 @@ function processEstadual(rows: any[], allRows: any[], rowsSemMes: any[] = rows) 
     return entry;
   });
 
-  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes, totalPostos: somaPostos(rows) };
+  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes, totalPostos: somaPostos(rows), mesPostos: mesPostos(rows) };
 }
 
 function processMunicipal(rows: any[], allRows: any[], estado?: string, rowsSemMes: any[] = rows) {
@@ -399,7 +408,7 @@ function processMunicipal(rows: any[], allRows: any[], estado?: string, rowsSemM
     return entry;
   });
 
-  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes, totalPostos: somaPostos(filtered) };
+  return { precoMedio, precoMaximo, precoMinimo, evolucao, porMes, totalPostos: somaPostos(filtered), mesPostos: mesPostos(filtered) };
 }
 
 export class CombustiveisDataService {

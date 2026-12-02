@@ -20,12 +20,14 @@ const BalancaComercialMovimentacao = ({ year }: { year: string }) => {
       let exportacao = 0;
       let importacao = 0;
       for (const r of rows) {
+        // A base tem todos os municípios: o Panorama é só do Recife.
+        if (r["Município"] !== "Recife - PE") continue;
         const valor = Number(r["Valor US$"]) || 0;
         if (r.tipo === "Exportação") exportacao += valor;
         else if (r.tipo === "Importação") importacao += valor;
       }
       setChartData([{ label: "Recife", exportacao, importacao }]);
-      setSaldo(importacao - exportacao);
+      setSaldo(exportacao - importacao);
     });
   }, [year]);
 

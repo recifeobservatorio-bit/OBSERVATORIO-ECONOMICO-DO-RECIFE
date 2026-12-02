@@ -55,6 +55,9 @@ export class EmpregosDataService {
     const filteredMunicipioData = applyGenericFilters(fetchData,  filters, ['Região', 'UF', 'Mes']);
     // tudo menos filtrar por municipio
     const filteredCagedData = applyGenericFilters(fetchData, filters, ['Municipio']);
+    // Município escolhido + mês escolhido — funil "Evolução de empregos" (o caged acima é
+    // o país inteiro, para os gráficos por região/estado).
+    const filteredMunicipioMes = applyGenericFilters(fetchData, filters, ['Região', 'UF']).filteredData;
 
     // Mesmo recorte de filteredMunicipioData, mas com a série histórica completa (todos os
     // anos), somada por (ano, mês) — usada pelos gráficos de linha RelatorioAno/SaldoAno, que
@@ -70,6 +73,7 @@ export class EmpregosDataService {
         // Série completa sem filtro (só referência, sem cópia) — gráfico de comparação com outro município.
         allYears: allYearsData,
         caged: filteredCagedData,
+        municipioMes: filteredMunicipioMes,
         id: "empregos-caged"
     };
   }

@@ -18,7 +18,7 @@ const EmpresasInativasMesRecente = ({
     (a: any, b: any) => +b - +a,
   )?.[0]
 
-  const curMonthName = mesEspecifico ? monthLongName(+curMonthData) : 'Ano'
+  const curMonthName = mesEspecifico ? monthLongName(+curMonthData) : `até ${monthLongName(+curMonthData)}`
 
   const chartData = mesEspecifico
     ? data['mesFiltrado'][curMonthData] || 0

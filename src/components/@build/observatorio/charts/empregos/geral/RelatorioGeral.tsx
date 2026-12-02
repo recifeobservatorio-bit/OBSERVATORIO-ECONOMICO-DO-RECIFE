@@ -13,7 +13,8 @@ const RelatorioGeral = ({
   title = "Evolução de Empregos",
   year,
 }: any) => {
-  const chartData = processAccValues(data['caged'])
+  // Só o município escolhido (antes somava o país inteiro), no mês escolhido.
+  const chartData = processAccValues(data['municipioMes'] ?? [])
 
   // processAccValues ordena por valor, então a cor precisa seguir o rótulo, não o índice.
   const colorByLabel: Record<string, string> = {

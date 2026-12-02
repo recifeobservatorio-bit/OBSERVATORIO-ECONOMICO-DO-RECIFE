@@ -47,7 +47,7 @@ const Geral: React.FC<ChartBuild & { rankingData?: any[]; aeroporto?: string }> 
         </div>
       </div>
 
-      <SortableDiv chartOrder={chartOrder} setChartOrder={setChartOrder} sortableContainerRef={sortableContainerRef} style="grid items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
+      <SortableDiv chartOrder={chartOrder} setChartOrder={setChartOrder} sortableContainerRef={sortableContainerRef} style="grid bi-grid-3 items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
         {chartOrder.map((index) => {
           const { Component } = charts[index];
           return (

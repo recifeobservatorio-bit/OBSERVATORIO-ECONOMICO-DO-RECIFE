@@ -232,7 +232,7 @@ const VerticalScrollableBarChart = ({
               /> */}
 
               {bars.map((bar: any, index: number) => (
-                <Bar key={index} dataKey={bar.dataKey} name={bar.name} fill={colors[0]} radius={[0, 2, 2, 0]} maxBarSize={Math.min(maxBarSize ?? Infinity, barThickness)} isAnimationActive={false}>
+                <Bar key={index} dataKey={bar.dataKey} name={bar.name} fill={colors[index % colors.length]} radius={[0, 2, 2, 0]} maxBarSize={Math.min(maxBarSize ?? Infinity, barThickness)} isAnimationActive={false}>
                   <LabelList dataKey={bar.dataKey} position="right" formatter={formatDataLabel} style={DATA_LABEL_STYLE} />
                   {dataRead.map((entry: any, dataIndex: number) => (
                     <Cell

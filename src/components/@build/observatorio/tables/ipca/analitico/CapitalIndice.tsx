@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import TableGeneric from "@/components/@global/tables/TableGeneric";
-import { rowsCapitalsIndice } from "@/functions/process_data/observatorio/ipca/analitico/tables/rowsCapitalsIndice";
+import { latestTableMonth, rowsCapitalsIndice } from "@/functions/process_data/observatorio/ipca/analitico/tables/rowsCapitalsIndice";
 import { percentFormatter } from "@/utils/formatters/@global/percentFormatter";
 
 const CapitalIndice = ({
@@ -9,11 +9,13 @@ const CapitalIndice = ({
   capital,
   year,
   color = "#000000",
-  monthRecent,
-  title = `${capital} (${
-    monthRecent ? `${monthRecent} - ` : ""
-  }${year}) - Índices`,
+  title,
 }: any) => {
+  // A base desta tabela (ipca_tabelas) pode estar atrás da base dos cards: o título diz o
+  // mês que a tabela realmente mostra, em vez de herdar o mês dos cards.
+  const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  const mesTabela = latestTableMonth(data, capital);
+  const tituloTabela = title ?? `${capital} (${mesTabela ? `${MESES[mesTabela - 1]}/` : ""}${year}) - Índices`;
   const [ordenation, setOrdenation] = useState([{ index: 1, name: 'VARIAÇÃO_MENSAL', ordenation: 0 }, { index: 2, name: 'VARIAÇÃO_ACUMULADA', ordenation: 0 }, { index: 3, name: 'PESO_MENSAL', ordenation: 0 }]);
 
   const order = ordenation.find((item) => item.ordenation != 0)
@@ -55,7 +57,7 @@ const CapitalIndice = ({
         withClick
         color={color}
         headers={header}
-        title={title}
+        title={tituloTabela}
         // rows={getRows(aggregatedData)}
         rows={getRows(dataSorted)}
       />

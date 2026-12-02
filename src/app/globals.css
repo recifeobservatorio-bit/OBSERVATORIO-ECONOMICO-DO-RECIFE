@@ -956,6 +956,13 @@
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 
+  /* Exceção: abas com 8 gráficos de nomes longos (Aeroportos › Geral) ficavam
+     apertadas em 4 colunas — rótulos ilegíveis. Nelas, 3 colunas. */
+  /* (seletor repetido: precisa vencer a regra de 7–8 gráficos acima, que é bem específica) */
+  .bi-fit .bi-grid-3.bi-grid-3.bi-grid-3.bi-grid-3:has(> .chart-content-wrapper) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
   /* charts-items-wrapper usa 2 colunas por padrão até 2xl — no modo tela única
      usa 3, que é o que cabe na largura de um notebook. */
   .bi-fit .charts-items-wrapper {

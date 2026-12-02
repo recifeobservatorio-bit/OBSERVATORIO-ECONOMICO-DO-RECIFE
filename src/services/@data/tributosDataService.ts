@@ -397,7 +397,12 @@ export class TributosDataService {
           processed = { id: "tributos", itbiPesquisa: { ...processItbiPesquisa(rows), additionalFiltersOptions, yearsOptions } };
           break;
         default: {
-          const prevYearRows = applyItbiFilters(allRows, f, String(Number(this.currentYear) - 1));
+          // Sem mês escolhido, compara com o MESMO PERÍODO do ano anterior (até o último mês
+          // que o ano atual já tem) — comparar o ano parcial com o anterior inteiro dava -45%.
+          const ultimoMes = rows.length ? Math.max(...rows.map((r) => getItbiMonth(r))) : 11;
+          const prevYearRows = applyItbiFilters(allRows, f, String(Number(this.currentYear) - 1)).filter(
+            (r) => f.meses.length > 0 || getItbiMonth(r) <= ultimoMes
+          );
           processed = {
             id: "tributos",
             itbiContribuintes: { ...processItbiContribuintes(rows, prevYearRows, this.currentYear, rowsSemMes, rowsPorAno), additionalFiltersOptions, yearsOptions },

@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import HorizontalScrollableBarChart from "@/components/@global/charts/HorizontalScrollableBarChart";
+import VerticalScrollableBarChart from "@/components/@global/charts/VerticalScrollableBarChart";
 import ChartGrabber from "@/components/@global/features/ChartGrabber";
 import { formatBairroLabel } from "@/utils/formatters/@global/formatBairroLabel";
 import { getObjToArr } from "@/utils/formatters/getObjToArr";
@@ -21,15 +21,17 @@ const EmpresasBairro = ({
   return (
     <div className="chart-wrapper">
       <ChartGrabber>
-        <HorizontalScrollableBarChart
+        {/* Barras deitadas com rolagem: com ~90 bairros, as barras em pé ficavam espremidas
+            e os nomes inclinados ilegíveis. */}
+        <VerticalScrollableBarChart
           data={chartData}
           title={title}
           xKey="label"
           bars={[{ dataKey: "value", name: "Quantidade" }]}
           colors={ColorPalette.default}
-          widthMultiply={110}
-          heightToPass={362}
-          maxBarSize={28}
+          heightPerCategory={26}
+          widthY={140}
+          highlightValues={[]}
         />
       </ChartGrabber>
     </div>

@@ -42,6 +42,7 @@ const EmpregosPage = () => {
       if (data?.caged) {
         setCaged({
           caged: data.caged.filteredData,
+          municipioMes: data.municipioMes ?? [],
           municipios: data.municipios.filteredData,
           municipiosPorMes: data.municipiosPorMes ?? [],
           allYears: data.allYears ?? [],
