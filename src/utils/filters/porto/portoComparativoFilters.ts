@@ -7,6 +7,7 @@ export const portoComparativoFilters = {
         label: "Mes", // O Mês será preenchido dinamicamente
         options: [], // Deixe vazio para preencher com base nos dados
         selected: [],
+        noMonthDefault: true, // no Power BI, Portos abre com Mês = Tudo
         hash: monthHash
       },
       {

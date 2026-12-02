@@ -381,7 +381,13 @@ export class TributosDataService {
       const rowsPorAno = applyItbiFilters(allRows, { ...f, meses: [] }, undefined, true);
 
       const additionalFiltersOptions = [
-        { label: "MÊS", options: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"] },
+        // Só os meses com dados no ano — a aba abre no último deles (como o Power BI).
+        {
+          label: "MÊS",
+          options: Array.from(new Set(allRows.filter((r) => String(r.ano) === String(f.year)).map((r) => getItbiMonth(r) + 1)))
+            .sort((a, b) => a - b)
+            .map((m) => String(m).padStart(2, "0")),
+        },
         { label: "BAIRRO", options: Array.from(new Set(allRows.map((r) => r.bairro).filter((v) => v != null))).sort() },
         { label: "TIPO DE CONSTRUÇÃO", options: Array.from(new Set(allRows.map((r) => r.tipo_construcao).filter((v) => v != null))).sort() },
         { label: "USO DO IMÓVEL", options: Array.from(new Set(allRows.map((r) => r.tipo_ocupacao).filter((v) => v != null))).sort() },

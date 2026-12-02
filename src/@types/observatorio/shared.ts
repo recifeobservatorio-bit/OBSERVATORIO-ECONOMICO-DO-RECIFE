@@ -24,6 +24,10 @@ export interface AdditionalFilter {
      * com o que está marcado neles (como as segmentações em cascata do Power BI,
      * ex.: escolher a Dimensão reduz a lista de Pilares). */
     cascadeFrom?: string[]
+    /** Opção que a aba deve abrir selecionada (ex.: último mês COMPLETO), indicada pelo serviço. */
+    defaultOption?: string
+    /** Não abrir no último mês: fica em "Tudo" (como as páginas de Portos no Power BI). */
+    noMonthDefault?: boolean
 }
 
 export interface DataWithFilters<T> {

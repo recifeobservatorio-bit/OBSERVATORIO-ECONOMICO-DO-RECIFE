@@ -7,6 +7,7 @@ export const portoPassageiroFilters = {
         label: "Mes",
         options: [],
         selected: [],
+        noMonthDefault: true, // no Power BI, Portos abre com Mês = Tudo
         hash: monthHash
       },
       {

@@ -9,7 +9,7 @@ const SaldoMedio = ({
   color,
 }: any) => {
  
-  const chartData = (data['municipios']?.reduce((acc: number, obj: any) => acc += obj['Saldos'] , 0) / data?.['municipios']?.length || 0) || 0
+  const chartData = ((data['municipioMes'] ?? data['municipios'])?.reduce((acc: number, obj: any) => acc += obj['Saldos'] , 0) / (data?.['municipioMes'] ?? data?.['municipios'])?.length || 0) || 0
 
   return (
     <Card

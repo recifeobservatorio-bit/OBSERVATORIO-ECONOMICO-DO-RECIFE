@@ -15,6 +15,7 @@ import { Filters, AdditionalFilter } from "@/@types/observatorio/shared";
 import { getFiltersForRoute } from "@/utils/filters/@features/getFiltersForRoute";
 import { getServiceForRoute } from "@/utils/filters/@features/getServiceForRoute";
 import { clearChartSnapshots } from "@/utils/filters/@global/chartEmphasis";
+import { pickLatestMonth } from "@/utils/filters/@global/latestMonth";
 import { resolveFilterTarget } from "@/utils/filters/@global/resolveFilterTarget";
 
 const DashboardContext = createContext<DashboardContextProps<unknown> | undefined>(undefined);
@@ -43,7 +44,9 @@ export const DashboardProvider = ({ children }: { children: ReactNode }) => {
   const requestIdRef = useRef(0);
 
   // Função para buscar os dados com base nos filtros
-  const fetchData = async (filtersToUse: Filters, allowYearFix = true): Promise<void> => {
+  // allowMonthDefault: só no primeiro carregamento da aba — escolhe o último mês com dados,
+  // como o Power BI. Depois disso o mês fica como o usuário deixar (inclusive "Tudo").
+  const fetchData = async (filtersToUse: Filters, allowYearFix = true, allowMonthDefault = false): Promise<void> => {
     const requestId = ++requestIdRef.current;
     const isStale = () => requestId !== requestIdRef.current;
     setIsLoading(true);
@@ -89,7 +92,7 @@ export const DashboardProvider = ({ children }: { children: ReactNode }) => {
         const fixedYear = dynamicYears[dynamicYears.length - 1];
         const corrected = { ...filtersToUse, years: dynamicYears, year: fixedYear };
         setFilters((prev) => ({ ...prev, years: dynamicYears, year: fixedYear }));
-        return fetchData(corrected, false);
+        return fetchData(corrected, false, allowMonthDefault);
       }
 
       setData(fetched);
@@ -98,11 +101,14 @@ export const DashboardProvider = ({ children }: { children: ReactNode }) => {
       // antigo feio bosta
       // const newAdditional = fetched?.[Object.keys(fetched)[0]]?.additionalFiltersOptions || [];
       
-      const newAdditional: AdditionalFilter[] = Object.values(Object.keys(fetched).filter((key) => key != 'id').map((key) => {
+      // Bases do ano anterior ("past", "Past"...) não entram nas opções: senão o filtro de
+      // mês mostrava meses que o ano escolhido não tem (ex.: dezembro em 2026).
+      const ehPassado = (k: string) => /past/i.test(k);
+      const newAdditional: AdditionalFilter[] = Object.values(Object.keys(fetched).filter((key) => key != 'id' && !ehPassado(key)).map((key) => {
         if (fetched?.[key]?.additionalFiltersOptions) {
          return fetched[key].additionalFiltersOptions
         } else {
-         return Object.keys(fetched[key]).map((keyInter) => fetched[key][keyInter].additionalFiltersOptions)
+         return Object.keys(fetched[key]).filter((keyInter) => !ehPassado(keyInter)).map((keyInter) => fetched[key][keyInter]?.additionalFiltersOptions)
         }
        }).flat(Infinity).filter((val) => val != undefined).reduce((acc, curr) => {
         const { label, ...rest } = curr;
@@ -150,6 +156,27 @@ export const DashboardProvider = ({ children }: { children: ReactNode }) => {
           });
           return { ...prev, additionalFilters: merged };
         });
+      }
+
+      // Abre no último mês com dados (Power BI). Busca de novo já com o mês escolhido.
+      if (allowMonthDefault) {
+        const ultimo = pickLatestMonth(newAdditional, filtersToUse);
+        if (ultimo) {
+          const merged = newAdditional.map((n: AdditionalFilter) => {
+            const old = filtersToUse.additionalFilters?.find((o: AdditionalFilter) => o.label === n.label);
+            const selected = n.label === ultimo.label ? [ultimo.option] : old?.selected || [];
+            return { ...n, selected };
+          });
+          const years = dynamicYears?.length ? dynamicYears : filtersToUse.years;
+          const comMes: Filters = {
+            ...filtersToUse,
+            years,
+            year: filtersToUse.year ?? years?.[years.length - 1],
+            additionalFilters: merged,
+          };
+          setFilters(comMes);
+          return fetchData(comMes, false, false);
+        }
       }
 
       if (dynamicYears?.length) {
@@ -294,7 +321,7 @@ export const DashboardProvider = ({ children }: { children: ReactNode }) => {
     console.log("🔵 Filtros mudaram, chamando fetchData...");
     prevFiltersRef.current = baseFilters;
     setFilters(baseFilters);
-    fetchData(baseFilters);
+    fetchData(baseFilters, true, true);
   }, [pathname, searchParams]);
 
 

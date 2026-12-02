@@ -448,7 +448,10 @@ export class CombustiveisDataService {
     const additionalFiltersOptions = [
       {
         label: "MÊS",
-        options: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"],
+        // Só os meses com dados no ano — a aba abre no último deles (como o Power BI).
+        options: Array.from(new Set(allRows.filter((r) => getYear(r) === f.year).map((r) => getMonth(r) + 1)))
+          .sort((a, b) => a - b)
+          .map((m) => String(m).padStart(2, "0")),
       },
       {
         label: "REGIÃO",

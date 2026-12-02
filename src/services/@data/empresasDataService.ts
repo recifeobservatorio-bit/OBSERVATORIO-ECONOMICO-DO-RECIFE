@@ -4,6 +4,27 @@ import { applyHashedFilters } from "@/utils/filters/@features/applyHashedFilters
 import { computeAvailableYears } from "@/utils/filters/@features/computeAvailableYears";
 import { gropoHash } from "@/utils/hashs/micro-caged/gropoHash";
 
+/**
+ * Último mês COMPLETO do ano nos dados (a base é extraída no meio do mês: o último mês
+ * costuma vir pela metade e a aba abria com variações absurdas, ex.: -86%). Se a data mais
+ * recente não chega perto do fim do mês, usa o mês anterior.
+ */
+const ultimoMesCompleto = (rows: any[], campoData: string): string | undefined => {
+  let max: Date | null = null;
+  for (const r of rows) {
+    const d = r[campoData] ? new Date(r[campoData]) : null;
+    if (d && !isNaN(d.getTime()) && (!max || d > max)) max = d;
+  }
+  if (!max) return undefined;
+  const mes = max.getUTCMonth() + 1;
+  const diasNoMes = new Date(Date.UTC(max.getUTCFullYear(), mes, 0)).getUTCDate();
+  const completo = max.getUTCDate() >= diasNoMes - 3;
+  return String(completo || mes === 1 ? mes : mes - 1);
+};
+
+const comMesPadrao = (opcoes: any[], mes?: string) =>
+  mes ? opcoes.map((f: any) => (f.label === "mes" ? { ...f, defaultOption: mes } : f)) : opcoes;
+
 export class EmpresasDataService {
   private static instance: EmpresasDataService;
 
@@ -64,8 +85,10 @@ export class EmpresasDataService {
     ]);
 
     const allYears = await empresasData.fetchAllYearsEmpresasAtivas();
+    const genericoAtivas = applyGenericFilters(fetchData, filters);
     const filteredData = {
-      ...applyGenericFilters(fetchData, filters),
+      ...genericoAtivas,
+      additionalFiltersOptions: comMesPadrao(genericoAtivas.additionalFiltersOptions, ultimoMesCompleto(fetchData, "data_abertura_empresa")),
       filteredDataSemMes: applyGenericFilters(fetchData, filters, ["mes"]).filteredData,
       // Ano anterior inteiro (sem filtro de mês) — usado pra comparar o mês atual com o
       // mesmo mês do ano passado ("Variação" e "Empresas Abertas anteriormente").
@@ -90,8 +113,10 @@ export class EmpresasDataService {
     ]);
 
     const allYears = await empresasData.fetchAllYearsEmpresasInativas();
+    const genericoInativas = applyGenericFilters(fetchData, filters);
     const filteredData = {
-      ...applyGenericFilters(fetchData, filters),
+      ...genericoInativas,
+      additionalFiltersOptions: comMesPadrao(genericoInativas.additionalFiltersOptions, ultimoMesCompleto(fetchData, "data_encerramento")),
       filteredDataSemMes: applyGenericFilters(fetchData, filters, ["mes"]).filteredData,
       // Ano anterior inteiro (sem filtro de mês) — usado pra comparar o período atual com o
       // mesmo período do ano passado ("Ano Anterior" e "Variação").

@@ -27,7 +27,7 @@ export const empresasAtivasFilters = {
         // Sempre um mês selecionado (fixo em Maio/2026 por padrão) — sem isso o gráfico fica
         // filtrado só por ano, somando todos os meses, o que não é o comportamento esperado
         // nesta aba (precisa sempre de ano + mês juntos).
-        selected: ["5"],
+        selected: [], // o site escolhe o último mês com dados (latestMonth.ts)
         allowMultiple: false,
         hash: monthHash
       },
