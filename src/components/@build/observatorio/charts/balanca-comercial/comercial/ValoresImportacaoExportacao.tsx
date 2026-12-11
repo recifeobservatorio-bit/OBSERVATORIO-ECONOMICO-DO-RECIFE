@@ -7,39 +7,35 @@ import { BalancaHeaders } from "@/@types/observatorio/@fetch/balanca-comercial";
 import { ChartBuild } from "@/@types/observatorio/shared";
 import LineChart from "@/components/@global/charts/LineChart";
 import ChartGrabber from "@/components/@global/features/ChartGrabber";
-import MesAnoToggle from "@/components/@global/features/MesAnoToggle";
 import { useDashboard } from "@/context/DashboardContext";
-import { processValoresImportacaoExportacao } from "@/functions/process_data/observatorio/balanca-comercial/comercial/charts/valoresImportacaoExportacao";
-import { processValoresImportacaoExportacaoPorAno } from "@/functions/process_data/observatorio/balanca-comercial/comercial/charts/valoresImportacaoExportacaoPorAno";
+import { processValoresImportacaoExportacaoPorMesAno } from "@/functions/process_data/observatorio/balanca-comercial/comercial/charts/valoresImportacaoExportacaoPorMesAno";
 import GraphSkeleton from "@/components/random_temp/GraphSkeleton";
 import { applyGenericFilters } from "@/utils/filters/@features/applyGenericFilters";
-import { updatedMonthChartData } from "@/utils/filters/@global/updateMonthChartData";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
 const CargasAnoComparativo = ({
-  data = [],
-  dataSemMes,
   colors = [ColorPalette.status.badLine, ColorPalette.status.good],
   title = "Valores Importação e Exportação",
-  months
 }: ChartBuild<BalancaHeaders[]>) => {
-  const [mode, setMode] = useState<"ano" | "mes">("ano");
   const { filters } = useDashboard();
-  const [anoData, setAnoData] = useState<any[] | null>(null);
+  const [chartData, setChartData] = useState<any[] | null>(null);
 
+  // Série histórica completa mês a mês (todos os anos), como a "Variação Mensal do IPCA":
+  // a barra de período embaixo do gráfico substitui o antigo toggle Mês/Ano.
+  // Ignora o filtro de Mês — senão a linha colapsa num ponto só por ano.
   useEffect(() => {
     let cancelled = false;
     new BalancaComercialData("").fetchAllYearsData().then((rows) => {
       if (cancelled) return;
       const filtered = applyGenericFilters(rows, filters, ["Mês"]).filteredData;
-      setAnoData(processValoresImportacaoExportacaoPorAno(filtered));
+      setChartData(processValoresImportacaoExportacaoPorMesAno(filtered));
     });
     return () => {
       cancelled = true;
     };
   }, [filters]);
 
-  if (mode === "ano" && !anoData) {
+  if (!chartData) {
     return (
       <div className="chart-wrapper">
         <GraphSkeleton />
@@ -47,30 +43,22 @@ const CargasAnoComparativo = ({
     );
   }
 
-  // Usa dataSemMes (ignora o filtro de Mês) — um gráfico de linha nunca deve obedecer ao
-  // filtro de mês, senão a série colapsa num ponto só quando um mês é selecionado.
-  const mesChartData = updatedMonthChartData(processValoresImportacaoExportacao(dataSemMes ?? data), months ?? 1);
-  const chartData = mode === "ano" ? anoData : mesChartData;
-  const xKey = mode === "ano" ? "ano" : "mes";
-
   return (
     <div className="chart-wrapper">
-  <ChartGrabber>
-    <LineChart
-      data={chartData}
-      title={title}
-      underTitle={<MesAnoToggle mode={mode} onChange={setMode} />}
-      colors={colors}
-      xKey={xKey}
-      lines={[
-        { dataKey: "importacao", name: "Importação" },
-        { dataKey: "exportacao", name: "Exportação" },
-      ]}
-      tooltipEntry=" dólares"
-    />
-  </ChartGrabber>
-</div>
-
+      <ChartGrabber>
+        <LineChart
+          data={chartData}
+          title={title}
+          colors={colors}
+          xKey="mes"
+          lines={[
+            { dataKey: "importacao", name: "Importação" },
+            { dataKey: "exportacao", name: "Exportação" },
+          ]}
+          tooltipEntry=" dólares"
+        />
+      </ChartGrabber>
+    </div>
   );
 };
 

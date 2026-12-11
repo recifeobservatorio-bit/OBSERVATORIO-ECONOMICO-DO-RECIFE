@@ -1,19 +1,13 @@
 "use client";
 
-import { useState } from "react";
-
 import LineChart from "@/components/@global/charts/LineChart";
 import ChartGrabber from "@/components/@global/features/ChartGrabber";
-import MesAnoToggle from "@/components/@global/features/MesAnoToggle";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
 const MedianaAvaliacoes = ({ data, title = "Mediana das Avaliações dos Imóveis", colors = ColorPalette.default }: any) => {
-  const [mode, setMode] = useState<"ano" | "mes">("mes");
-
-  const mesChartData: any[] = data?.medianaAvaliacoes ?? [];
-  const anoChartData: any[] = data?.medianaAvaliacoesPorAno ?? [];
-  const chartData = mode === "ano" ? anoChartData : mesChartData;
-  const xKey = mode === "ano" ? "ano" : "mes";
+  // Série histórica completa mês a mês (todos os anos), como a "Variação Mensal do IPCA":
+  // a barra de período embaixo do gráfico substitui o antigo toggle Mês/Ano.
+  const chartData: any[] = data?.medianaAvaliacoes ?? [];
 
   return (
     <div className="chart-wrapper">
@@ -21,9 +15,8 @@ const MedianaAvaliacoes = ({ data, title = "Mediana das Avaliações dos Imóvei
         <LineChart
           data={chartData}
           title={title}
-          underTitle={<MesAnoToggle mode={mode} onChange={setMode} />}
           colors={colors}
-          xKey={xKey}
+          xKey="mes"
           tooltipEntry="R$"
           lines={[{ dataKey: "mediana", name: "Mediana (R$)", strokeWidth: 2 }]}
         />

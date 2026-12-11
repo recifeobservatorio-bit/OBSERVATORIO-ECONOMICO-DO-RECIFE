@@ -1,10 +1,7 @@
 "use client";
 
-import { useState } from "react";
-
 import LineChart from "@/components/@global/charts/LineChart";
 import ChartGrabber from "@/components/@global/features/ChartGrabber";
-import MesAnoToggle from "@/components/@global/features/MesAnoToggle";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
 const LinhaTransmissoes = ({
@@ -12,12 +9,9 @@ const LinhaTransmissoes = ({
   title = "Quantidade de Transações Imobiliárias",
   colors = ColorPalette.default,
 }: any) => {
-  const [mode, setMode] = useState<"ano" | "mes">("mes");
-
-  const mesChartData: any[] = data?.linhaTransmissoes ?? [];
-  const anoChartData: any[] = data?.linhaTransmissoesPorAno ?? [];
-  const chartData = mode === "ano" ? anoChartData : mesChartData;
-  const xKey = mode === "ano" ? "ano" : "mes";
+  // Série histórica completa mês a mês (todos os anos), como a "Variação Mensal do IPCA":
+  // a barra de período embaixo do gráfico substitui o antigo toggle Mês/Ano.
+  const chartData: any[] = data?.linhaTransmissoes ?? [];
 
   return (
     <div className="chart-wrapper">
@@ -25,9 +19,8 @@ const LinhaTransmissoes = ({
         <LineChart
           data={chartData}
           title={title}
-          underTitle={<MesAnoToggle mode={mode} onChange={setMode} />}
           colors={colors}
-          xKey={xKey}
+          xKey="mes"
           tooltipEntry=""
           lines={[{ dataKey: "quantidade", name: "Transações", strokeWidth: 2 }]}
         />

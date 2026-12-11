@@ -66,8 +66,7 @@ function getItbiFilters(filters: Filters) {
 function applyItbiFilters(rows: any[], f: ReturnType<typeof getItbiFilters>, yearOverride?: string, allYears = false) {
   const year = yearOverride ?? f.year;
   return rows.filter((r) => {
-    // allYears: usado pelo modo "Ano" do toggle Mês/Ano — ignora o filtro de ano pra
-    // trazer a série histórica completa.
+    // allYears: ignora o filtro de ano pra trazer a série histórica completa (linhas).
     if (!allYears && String(r.ano) !== String(year)) return false;
     if (f.meses.length && !f.meses.includes(String(getItbiMonth(r) + 1).padStart(2, "0"))) return false;
     if (f.bairros.length && !f.bairros.includes(r.bairro)) return false;
@@ -80,7 +79,19 @@ function applyItbiFilters(rows: any[], f: ReturnType<typeof getItbiFilters>, yea
   });
 }
 
-function processItbiContribuintes(rows: any[], prevYearRows: any[], year: string, rowsSemMes: any[] = rows, rowsPorAno: any[] = rowsSemMes) {
+// Série histórica completa, um ponto por mês de cada ano ("Jan/2023" ...), como a
+// "Variação Mensal do IPCA" — a barra de período do LineChart substitui o toggle Mês/Ano.
+function porMesAno(rows: any[], valor: (rs: any[]) => number) {
+  const byKey = groupBy(rows, (r) => `${r.ano}-${String(getItbiMonth(r)).padStart(2, "0")}`);
+  return Object.keys(byKey)
+    .sort()
+    .map((key) => {
+      const [ano, mes] = key.split("-");
+      return { mes: `${MESES[Number(mes)]}/${ano}`, valor: valor(byKey[key]) };
+    });
+}
+
+function processItbiContribuintes(rows: any[], prevYearRows: any[], year: string, rowsPorAno: any[] = rows) {
   const totalAtual = rows.length;
   const totalAnterior = prevYearRows.length;
   const variacao = totalAnterior ? parseFloat((((totalAtual - totalAnterior) / totalAnterior) * 100).toFixed(2)) : 0;
@@ -94,14 +105,8 @@ function processItbiContribuintes(rows: any[], prevYearRows: any[], year: string
   const byMonth = groupBy(rows, (r) => String(getItbiMonth(r)));
   const byMonthPrev = groupBy(prevYearRows, (r) => String(getItbiMonth(r)));
 
-  // Ignora o filtro de MÊS — senão a linha vira um ponto só quando um mês é selecionado.
-  const byMonthSemMes = groupBy(rowsSemMes, (r) => String(getItbiMonth(r)));
-  const linhaTransmissoes = MESES.map((mes, i) => ({ mes, quantidade: byMonthSemMes[i]?.length ?? 0 }));
-
-  // Mesma linha, mas por ano (toda a série histórica) — usada pelo modo "Ano" do toggle
-  const byAno = groupBy(rowsPorAno, (r) => String(r.ano));
-  const anos = Object.keys(byAno).sort();
-  const linhaTransmissoesPorAno = anos.map((ano) => ({ ano, quantidade: byAno[ano].length }));
+  // Todos os anos, mês a mês, ignorando o filtro de MÊS e de ano.
+  const linhaTransmissoes = porMesAno(rowsPorAno, (rs) => rs.length).map(({ mes, valor }) => ({ mes, quantidade: valor }));
 
   const tabelaAnual = MESES.map((mes, i) => {
     const total = byMonth[i]?.length ?? 0;
@@ -124,10 +129,10 @@ function processItbiContribuintes(rows: any[], prevYearRows: any[], year: string
 
   const porUso = Object.entries(groupBy(rows, (r) => r.tipo_ocupacao)).map(([uso, rs]) => ({ uso, quantidade: rs.length }));
 
-  return { cards, linhaTransmissoes, linhaTransmissoesPorAno, tabelaAnual, porBairro, porZona, porConstrucao, porUso };
+  return { cards, linhaTransmissoes, tabelaAnual, porBairro, porZona, porConstrucao, porUso };
 }
 
-function processItbiAvaliacoes(rows: any[], rowsSemMes: any[] = rows, rowsPorAno: any[] = rowsSemMes) {
+function processItbiAvaliacoes(rows: any[], rowsPorAno: any[] = rows) {
   const valores = rows.map((r) => parseDecimal(r.valor_avaliacao)).filter((v) => !isNaN(v));
   const maior = valores.length ? Math.max(...valores) : 0;
   const valorMedio = median(valores);
@@ -140,21 +145,10 @@ function processItbiAvaliacoes(rows: any[], rowsSemMes: any[] = rows, rowsPorAno
     { title: "Total negociado", value: parseFloat(valores.reduce((s, v) => s + v, 0).toFixed(2)) },
   ];
 
-  const byMonth = groupBy(rows, (r) => String(getItbiMonth(r)));
-  // Ignora o filtro de MÊS — senão a linha vira um ponto só quando um mês é selecionado.
-  const byMonthSemMes = groupBy(rowsSemMes, (r) => String(getItbiMonth(r)));
-  const medianaAvaliacoes = MESES.map((mes, i) => ({
-    mes,
-    mediana: parseFloat(median((byMonthSemMes[i] ?? []).map((r: any) => parseDecimal(r.valor_avaliacao))).toFixed(2)),
-  }));
-
-  // Mesma linha, mas por ano (toda a série histórica) — usada pelo modo "Ano" do toggle
-  const byAno = groupBy(rowsPorAno, (r) => String(r.ano));
-  const anos = Object.keys(byAno).sort();
-  const medianaAvaliacoesPorAno = anos.map((ano) => ({
-    ano,
-    mediana: parseFloat(median(byAno[ano].map((r: any) => parseDecimal(r.valor_avaliacao))).toFixed(2)),
-  }));
+  // Todos os anos, mês a mês, ignorando o filtro de MÊS e de ano.
+  const medianaAvaliacoes = porMesAno(rowsPorAno, (rs) =>
+    parseFloat(median(rs.map((r: any) => parseDecimal(r.valor_avaliacao))).toFixed(2))
+  ).map(({ mes, valor }) => ({ mes, mediana: valor }));
 
   // Amostra das transações mais recentes (a tabela renderiza tudo no cliente, então não manda o dataset inteiro)
   const tabelaTransacoes = [...rows]
@@ -183,7 +177,7 @@ function processItbiAvaliacoes(rows: any[], rowsSemMes: any[] = rows, rowsPorAno
     }))
     .sort((a, b) => b.mediana - a.mediana);
 
-  return { cards, medianaAvaliacoes, medianaAvaliacoesPorAno, tabelaTransacoes, medianaPorBairro, medianaPorZona };
+  return { cards, medianaAvaliacoes, tabelaTransacoes, medianaPorBairro, medianaPorZona };
 }
 
 function processItbiPesquisa(rows: any[]) {
@@ -373,11 +367,8 @@ export class TributosDataService {
       const allRows = await fetchItbiRaw();
       const f = getItbiFilters({ ...filters, year: this.currentYear });
       const rows = applyItbiFilters(allRows, f);
-      // Mesmo recorte, ignorando o filtro de MÊS — usado só pelas linhas (linhaTransmissoes/
-      // medianaAvaliacoes), pra não colapsar num ponto só quando um mês é selecionado.
-      const rowsSemMes = applyItbiFilters(allRows, { ...f, meses: [] });
-      // Mesmo recorte, mas ignorando também o ano — série histórica completa, usada pelo
-      // modo "Ano" do toggle Mês/Ano.
+      // Mesmo recorte, ignorando o filtro de MÊS e o ano — série histórica completa mês a mês,
+      // usada só pelas linhas (linhaTransmissoes/medianaAvaliacoes).
       const rowsPorAno = applyItbiFilters(allRows, { ...f, meses: [] }, undefined, true);
 
       const additionalFiltersOptions = [
@@ -399,7 +390,7 @@ export class TributosDataService {
 
       switch (tab) {
         case "mercado-imobiliario-avaliacoes":
-          processed = { id: "tributos", itbiAvaliacoes: { ...processItbiAvaliacoes(rows, rowsSemMes, rowsPorAno), additionalFiltersOptions, yearsOptions } };
+          processed = { id: "tributos", itbiAvaliacoes: { ...processItbiAvaliacoes(rows, rowsPorAno), additionalFiltersOptions, yearsOptions } };
           break;
         case "mercado-imobiliario-pesquisa":
           processed = { id: "tributos", itbiPesquisa: { ...processItbiPesquisa(rows), additionalFiltersOptions, yearsOptions } };
@@ -413,7 +404,7 @@ export class TributosDataService {
           );
           processed = {
             id: "tributos",
-            itbiContribuintes: { ...processItbiContribuintes(rows, prevYearRows, this.currentYear, rowsSemMes, rowsPorAno), additionalFiltersOptions, yearsOptions },
+            itbiContribuintes: { ...processItbiContribuintes(rows, prevYearRows, this.currentYear, rowsPorAno), additionalFiltersOptions, yearsOptions },
           };
         }
       }
