@@ -2,25 +2,8 @@ import { EmpresasData } from "@/@api/http/to-charts/empresas/EmpresasData";
 import { applyGenericFilters } from "@/utils/filters/@features/applyGenericFilters";
 import { applyHashedFilters } from "@/utils/filters/@features/applyHashedFilters";
 import { computeAvailableYears } from "@/utils/filters/@features/computeAvailableYears";
+import { ultimoMesCompleto } from "@/utils/filters/@global/latestMonth";
 import { gropoHash } from "@/utils/hashs/micro-caged/gropoHash";
-
-/**
- * Último mês COMPLETO do ano nos dados (a base é extraída no meio do mês: o último mês
- * costuma vir pela metade e a aba abria com variações absurdas, ex.: -86%). Se a data mais
- * recente não chega perto do fim do mês, usa o mês anterior.
- */
-const ultimoMesCompleto = (rows: any[], campoData: string): string | undefined => {
-  let max: Date | null = null;
-  for (const r of rows) {
-    const d = r[campoData] ? new Date(r[campoData]) : null;
-    if (d && !isNaN(d.getTime()) && (!max || d > max)) max = d;
-  }
-  if (!max) return undefined;
-  const mes = max.getUTCMonth() + 1;
-  const diasNoMes = new Date(Date.UTC(max.getUTCFullYear(), mes, 0)).getUTCDate();
-  const completo = max.getUTCDate() >= diasNoMes - 3;
-  return String(completo || mes === 1 ? mes : mes - 1);
-};
 
 const comMesPadrao = (opcoes: any[], mes?: string) =>
   mes ? opcoes.map((f: any) => (f.label === "mes" ? { ...f, defaultOption: mes } : f)) : opcoes;
@@ -134,16 +117,20 @@ export class EmpresasDataService {
   private async fetchEmpresasAtivasInativas(filters: any) {
     const empresasData = new EmpresasData(this.currentYear);
 
-    const fetchDataAtivas = await empresasData.fetchProcessedEmpresasAtivasPorAno()
-    const fetchDataInativas = await empresasData.fetchProcessedEmpresasInativasPorAno()
+    const [fetchDataAtivas, fetchDataInativas] = await Promise.all([
+      empresasData.fetchProcessedEmpresasAtivasPorAno(),
+      empresasData.fetchProcessedEmpresasInativasPorAno(),
+    ]);
 
     const [allYearsAtivas, allYearsInativas] = await Promise.all([
       empresasData.fetchAllYearsEmpresasAtivas(),
       empresasData.fetchAllYearsEmpresasInativas(),
     ]);
 
+    const genericoAtivas = applyGenericFilters(fetchDataAtivas, filters);
     const filteredDataAtivas = {
-      ...applyGenericFilters(fetchDataAtivas, filters),
+      ...genericoAtivas,
+      additionalFiltersOptions: comMesPadrao(genericoAtivas.additionalFiltersOptions, ultimoMesCompleto(fetchDataAtivas, "data_abertura_empresa")),
       filteredDataSemMes: applyGenericFilters(fetchDataAtivas, filters, ["mes"]).filteredData,
       yearsOptions: computeAvailableYears(allYearsAtivas, (r: any) => r.Ano),
     };

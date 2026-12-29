@@ -26,7 +26,10 @@ const IpcaPage = () => {
 
   useEffect(() => {
     const tab = searchParams.get("tab");
-    if (tab && tab !== activeTab) {
+    if (tab === "grupos") {
+      // Endereço antigo da aba "Por Grupos", hoje dentro da aba IPCA.
+      router.replace(`?tab=geral`);
+    } else if (tab && tab !== activeTab) {
       setActiveTab(tab);
     } else if (!tab) {
       setActiveTab('geral');
@@ -48,7 +51,7 @@ const IpcaPage = () => {
   const renderContent = () => {
     if (!data || !ipca || !ipcaRawData) {
       return (
-        <div className="text-center text-gray-600">Construindo gráficos...</div>
+        <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>
       );
     }
 

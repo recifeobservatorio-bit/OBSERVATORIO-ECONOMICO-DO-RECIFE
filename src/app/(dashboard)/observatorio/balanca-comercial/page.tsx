@@ -27,6 +27,8 @@ const BalancaComercialPage = () => {
   const [balancaSemMes, setBalancaSemMes] = useState<BalancaHeaders[]>([]);
   const [balancaPast, setBalancaPast] = useState<BalancaHeaders[]>([]);
 
+  const [balancaPastSemMes, setBalancaPastSemMes] = useState<BalancaHeaders[]>([]);
+
   const { isLoading, data, filters } = useDashboard();
 
   const [activeTab, setActiveTab] = useState("geral");
@@ -47,6 +49,7 @@ const BalancaComercialPage = () => {
             setBalanca(balancaData?.filteredData || {});
             setBalancaSemMes(balancaData?.filteredDataSemMes || []);
             setBalancaPast(balancaData?.filteredDataPast || []);
+            setBalancaPastSemMes((balancaData as any)?.filteredDataPastSemMes || []);
 
           }
 
@@ -57,7 +60,7 @@ const BalancaComercialPage = () => {
     // Se data ainda não estiver disponível,
     // podemos mostrar um pequeno aviso ou algo similar.
     if (!data || !balanca) {
-      return <div className="text-center text-gray-600">Gerando gráficos...</div>;
+      return <div className="text-center text-gray-600 dark:text-gray-300">Gerando gráficos...</div>;
     }
 
     switch (activeTab) {
@@ -70,6 +73,8 @@ const BalancaComercialPage = () => {
             year={getYearSelected(filters)}
             comparativo={activeTab === "comparativo"}
             dataPast={balancaPast}
+            dataSemMes={balancaSemMes}
+            dataPastSemMes={balancaPastSemMes}
           />
         );
 

@@ -49,10 +49,7 @@ function buildWarmers(): Array<() => Promise<unknown>> {
     () => ipca.fetchProcessedGeralData(),
     () => ipca.fetchProcessedGruposData(),
     () => ipca.fetchProcessedTabelasData(),
-    // MicroCaged (micro_caged.parquet) is deliberately excluded from the eager prefetch: it now
-    // covers 9 municípios (~9.4M rows, 83MB) and parsing it client-side blocks the main thread for
-    // several minutes — fine to eat that cost once on the Microdados (CAGED) page itself, but not
-    // acceptable on every page load app-wide.
+    // CAGED Microdados fica de fora: os resumos são pequenos e só essa página usa.
     () => new PibData(YEAR).fetchProcessedData(),
     () => porto.fetchAtracacaoPorAno(),
     () => porto.fetchCargaPorAno(),

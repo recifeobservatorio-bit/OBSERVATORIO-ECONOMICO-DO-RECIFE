@@ -4,7 +4,7 @@ import LineChart from "@/components/@global/charts/LineChart";
 import ChartGrabber from "@/components/@global/features/ChartGrabber";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
-const REGIOES = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"];
+const REGIOES = ["Norte", "Nordeste", "Centro Oeste", "Sudeste", "Sul"];
 
 const EvolucaoPrecoRegiao = ({ data, title = "Evolução do Preço Médio por Região", colors = ColorPalette.default }: any) => {
   const chartData: any[] = data?.porMes ?? [];

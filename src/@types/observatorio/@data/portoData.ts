@@ -21,6 +21,7 @@ export interface PortoGeralData {
     mercado: PortoMercadoHeaders[];
   };
   rawData: RawDataPortos;
+  portosComCarga?: string[];
   yearsOptions?: string[];
 }
 

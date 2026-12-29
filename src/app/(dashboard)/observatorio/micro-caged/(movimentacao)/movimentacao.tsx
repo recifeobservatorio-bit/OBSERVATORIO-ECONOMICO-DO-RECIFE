@@ -7,7 +7,7 @@ import FitToScreen from "@/components/@global/features/FitToScreen";
 import { SortableDiv } from "@/components/@global/features/SortableDiv";
 import { EmpregosIcon } from "@/components/@global/icons/sectionIcons";
 import GraphSkeleton from "@/components/random_temp/GraphSkeleton";
-import { geralAccFunction } from "@/functions/process_data/observatorio/rais/demografia/geralFuncition";
+import { getDataObj } from "@/functions/process_data/observatorio/micro-caged/getDataObj";
 import { getObjToArr } from "@/utils/formatters/getObjToArr";
 import ErrorBoundary from "@/utils/loader/errorBoundary";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
@@ -27,11 +27,7 @@ const Movimentacao = ({
   const [chartData, setChartData] = useState({})
 
   useEffect(() => {
-    const geralInfos = geralAccFunction(data || [], ['salário', 'saldomovimentação', "tamestabjan", "graudeinstrução", "sexo", "seção", "raçacor", "horascontratuais", "idade"])
-    const womanInfos = { saldoMulher: geralAccFunction(data.filter((item: any) => item["sexo"] === "Mulher") || [], ['saldomovimentação' ])}
-    const manInfos = { saldoHomem: geralAccFunction(data.filter((item: any) => item["sexo"] === "Homem") || [], ['saldomovimentação' ])}
-
-    setChartData({ ...geralInfos, ...womanInfos, ...manInfos })
+    setChartData(getDataObj(data || []))
   }, [data])
 
   return (

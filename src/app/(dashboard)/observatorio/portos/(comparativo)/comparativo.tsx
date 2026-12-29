@@ -10,7 +10,6 @@ import SelectPrincipal from "@/components/@global/features/SelectPrincipal";
 import { SortableDiv } from "@/components/@global/features/SortableDiv";
 import { PortosIcon } from "@/components/@global/icons/sectionIcons";
 import { getFilteredData, rearrangeArray } from "@/functions/process_data/observatorio/porto/comparativo/charts/filteredPortoData";
-import { getUniqueValues } from "@/utils/filters/@global/getUniqueValues";
 import ErrorBoundary from "@/utils/loader/errorBoundary";
 import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
@@ -21,10 +20,7 @@ import tables from "./@imports/tables";
 const Comparativo = ({
   year,
   data,
-  toCompare = getUniqueValues<PortoAtracacaoHeaders, "Porto Atracação">(
-    "filteredData" in data.atracacao ? data.atracacao.filteredData : data.atracacao,
-    "Porto Atracação"
-  ),
+  toCompare = data.portosComCarga ?? [],
   months
 }: ChartBuild<PortoGeralData>) => {
 

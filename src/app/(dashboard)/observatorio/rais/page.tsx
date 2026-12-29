@@ -48,7 +48,7 @@ const RaisPage = () => {
 
   const renderContent = () => {
     if (!rais) {
-      return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+      return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
     }
 
     switch (activeTab) {
@@ -121,7 +121,7 @@ const RaisPage = () => {
               : ""
           }`}
         >
-          Demográfia
+          Demografia
         </button>
         <button
           onClick={() => handleNavigation("desligamento")}

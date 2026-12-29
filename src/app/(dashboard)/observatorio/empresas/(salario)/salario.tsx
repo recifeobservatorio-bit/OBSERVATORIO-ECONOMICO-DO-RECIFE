@@ -110,7 +110,7 @@ const Salario = ({
 
             return (
               <div key={index} className="w-full">
-                <p className="font-semibold text-2xl text-gray-700 mb-2">
+                <p className="font-semibold text-2xl text-gray-700 dark:text-gray-200 mb-2">
                   {selectCompare[index]}
                 </p>
                 <div
@@ -136,7 +136,7 @@ const Salario = ({
 
             return (
               <div  key={index} className="w-full">
-                <p className="font-semibold text-2xl text-gray-700 mb-2">
+                <p className="font-semibold text-2xl text-gray-700 dark:text-gray-200 mb-2">
                   {selectCompare[index]}
                 </p>
                 <div

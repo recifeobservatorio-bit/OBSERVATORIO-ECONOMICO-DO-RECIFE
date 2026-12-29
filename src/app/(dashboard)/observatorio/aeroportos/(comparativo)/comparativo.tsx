@@ -160,7 +160,7 @@ const Comparativo: React.FC<ChartBuild> = ({
             </button>
           </>
         ) : (
-          <p className="text-center w-full text-gray-700">
+          <p className="text-center w-full text-gray-700 dark:text-gray-200">
             Selecione um aeroporto para as informações serem comparadas
           </p>
         )}

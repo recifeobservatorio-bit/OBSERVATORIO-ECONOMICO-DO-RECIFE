@@ -22,11 +22,6 @@ const ImportacaoExportacaoContinente = ({
   return (
     <div className="chart-wrapper">
       <ChartGrabber>
-        {/* Legenda própria: o gráfico de barras deitadas não mostra legenda no modo tela única. */}
-        <div className="flex justify-center gap-4 text-xs text-gray-700 dark:text-gray-300 mb-1">
-          <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: colors[0] }} /> Importação</span>
-          <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: colors[1] }} /> Exportação</span>
-        </div>
         {/* Barras deitadas, uma linha por continente (como no Power BI): em pé, os rótulos
             de valor de importação e exportação se sobrepunham. */}
         <VerticalScrollableBarChart
@@ -42,6 +37,11 @@ const ImportacaoExportacaoContinente = ({
           widthY={120}
           highlightValues={[]}
         />
+        {/* Legenda própria: o gráfico de barras deitadas não mostra legenda no modo tela única. */}
+        <div className="flex justify-center gap-4 text-xs text-gray-700 dark:text-gray-300 mt-1">
+          <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: colors[0] }} /> Importação</span>
+          <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: colors[1] }} /> Exportação</span>
+        </div>
       </ChartGrabber>
     </div>
   );

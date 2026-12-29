@@ -15,6 +15,10 @@ import charts from "./@imports/charts";
 import { geralAccFunction } from "@/functions/process_data/observatorio/rais/demografia/geralFuncition";
 
 
+// Fora do componente: recriada a cada renderização, invalidava o useMemo e refazia a conta
+// sobre todas as empresas várias vezes (a aba chegava a levar mais de 1 minuto).
+const params = ['nome_bairro', 'Grupo', 'desc_atividade', 'mes'];
+
 const EmpresasAtivasInativas = ({
   data,
   year,
@@ -26,7 +30,6 @@ const EmpresasAtivasInativas = ({
 
   const sortableContainerRef = useRef<HTMLDivElement>(null);
 
-  const params = ['nome_bairro', 'Grupo', 'desc_atividade', 'mes']
 
   const chartData = useMemo(() => {
     const ativas = geralAccFunction(data['ativas'], params)
@@ -39,7 +42,7 @@ const EmpresasAtivasInativas = ({
     if (data['inativasSemMes']) inativas.mes = geralAccFunction(data['inativasSemMes'], ['mes']).mes
 
     return { ativas, inativas }
-  }, [data, params])
+  }, [data])
 
   return (
     <FitToScreen>

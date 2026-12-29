@@ -19,6 +19,49 @@ export function formatDataLabel(value: unknown): string {
   return nf(2).format(n);
 }
 
+/** Largura (px) do maior rótulo de valor das séries, na fonte dos rótulos. */
+export function dataLabelWidth(rows: any[], keys: string[]): number {
+  let longest = 0;
+  rows.forEach((r) => keys.forEach((k) => (longest = Math.max(longest, formatDataLabel(r?.[k]).length))));
+  return longest * 5.8 + 4;
+}
+
+/**
+ * Índices das colunas cujo valor cabe escrito no topo sem encostar no de uma vizinha: rótulos
+ * em alturas diferentes não se tocam. `prioridade` (ex.: Recife) entra antes dos demais.
+ */
+export function fittingLabels(values: unknown[], slot: number, plotHeight: number, prioridade: number[] = []): Set<number> {
+  const max = Math.max(0, ...values.map((v) => Number(v) || 0)) || 1;
+  const half = values.map((v) => (formatDataLabel(v).length * 5.8) / 2);
+  const out: number[] = [];
+  const cabe = (i: number) =>
+    out.every(
+      (j) =>
+        Math.abs(i - j) * slot >= half[i] + half[j] + 1 ||
+        (Math.abs((Number(values[i]) || 0) - (Number(values[j]) || 0)) / max) * plotHeight > 13
+    );
+  [...prioridade, ...values.map((_, i) => i)].forEach((i) => {
+    if (!out.includes(i) && cabe(i)) out.push(i);
+  });
+  return new Set(out);
+}
+
+/** Folga à esquerda pro 1º rótulo inclinado do eixo não ser cortado. */
+export function firstLabelMargin(label: string, slotWidth: number, fontSize = 12): number {
+  return Math.round(Math.min(90, Math.max(12, label.length * fontSize * 0.5 - slotWidth / 2)));
+}
+
+/** Rótulo dentro do segmento empilhado — só quando ele é grande o bastante pro texto. */
+export const renderStackedLabel = ({ x, y, width, height, value }: any) => {
+  const text = formatDataLabel(value);
+  if (!Number(value) || Number(height) < 12 || Number(width) < text.length * 5.8) return null;
+  return (
+    <text x={Number(x) + Number(width) / 2} y={Number(y) + Number(height) / 2} textAnchor="middle" dominantBaseline="central" style={{ ...DATA_LABEL_STYLE, fill: "#fff" }}>
+      {text}
+    </text>
+  );
+};
+
 export const DATA_LABEL_STYLE = {
   fontSize: 11,
   fontWeight: 600,

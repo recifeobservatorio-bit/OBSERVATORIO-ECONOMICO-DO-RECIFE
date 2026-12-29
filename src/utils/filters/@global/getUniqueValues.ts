@@ -1,15 +1,5 @@
 export const getUniqueValues = <T, K extends keyof T>(data: T[], key: K): T[K][] => {
-    const uniqueValues: T[K][] = []
-
-    data.map((value) => {
-        if (uniqueValues.includes(value[key])) {
-            return
-        }
-
-        uniqueValues.push(value[key])
-    })
-
-    return uniqueValues
+    return Array.from(new Set(data.map((value) => value[key])))
 }
 
 export const getGroupValues = (data: any, column: string) => {

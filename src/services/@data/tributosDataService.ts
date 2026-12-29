@@ -2,6 +2,7 @@ import { fetchItbiRaw } from "@/@api/http/to-charts/tributos/ItbiData";
 import { fetchIptuResumo, fetchIptuAmostra } from "@/@api/http/to-charts/tributos/IptuData";
 import { Filters } from "@/@types/observatorio/shared";
 import { computeAvailableYears } from "@/utils/filters/@features/computeAvailableYears";
+import { ultimoMesCompleto } from "@/utils/filters/@global/latestMonth";
 import { formatBairroLabel } from "@/utils/formatters/@global/formatBairroLabel";
 
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
@@ -91,7 +92,7 @@ function porMesAno(rows: any[], valor: (rs: any[]) => number) {
     });
 }
 
-function processItbiContribuintes(rows: any[], prevYearRows: any[], year: string, rowsPorAno: any[] = rows) {
+function processItbiContribuintes(rows: any[], prevYearRows: any[], year: string, rowsPorAno: any[] = rows, ultimoMes = 11) {
   const totalAtual = rows.length;
   const totalAnterior = prevYearRows.length;
   const variacao = totalAnterior ? parseFloat((((totalAtual - totalAnterior) / totalAnterior) * 100).toFixed(2)) : 0;
@@ -102,13 +103,14 @@ function processItbiContribuintes(rows: any[], prevYearRows: any[], year: string
     { title: "Variação", value: variacao },
   ];
 
-  const byMonth = groupBy(rows, (r) => String(getItbiMonth(r)));
-  const byMonthPrev = groupBy(prevYearRows, (r) => String(getItbiMonth(r)));
+  // Tabela mês a mês do ano: ignora o filtro de MÊS (com ele, os outros meses apareciam zerados).
+  const byMonth = groupBy(rowsPorAno.filter((r) => String(r.ano) === String(year)), (r) => String(getItbiMonth(r)));
+  const byMonthPrev = groupBy(rowsPorAno.filter((r) => Number(r.ano) === Number(year) - 1), (r) => String(getItbiMonth(r)));
 
   // Todos os anos, mês a mês, ignorando o filtro de MÊS e de ano.
   const linhaTransmissoes = porMesAno(rowsPorAno, (rs) => rs.length).map(({ mes, valor }) => ({ mes, quantidade: valor }));
 
-  const tabelaAnual = MESES.map((mes, i) => {
+  const tabelaAnual = MESES.slice(0, ultimoMes + 1).map((mes, i) => {
     const total = byMonth[i]?.length ?? 0;
     const anoAnterior = byMonthPrev[i]?.length ?? 0;
     const variacaoMes = anoAnterior ? parseFloat((((total - anoAnterior) / anoAnterior) * 100).toFixed(2)) : 0;
@@ -371,6 +373,8 @@ export class TributosDataService {
       // usada só pelas linhas (linhaTransmissoes/medianaAvaliacoes).
       const rowsPorAno = applyItbiFilters(allRows, { ...f, meses: [] }, undefined, true);
 
+      const mesPadrao = ultimoMesCompleto(allRows.filter((r) => String(r.ano) === String(f.year)), "data_transacao");
+
       const additionalFiltersOptions = [
         // Só os meses com dados no ano — a aba abre no último deles (como o Power BI).
         {
@@ -378,6 +382,8 @@ export class TributosDataService {
           options: Array.from(new Set(allRows.filter((r) => String(r.ano) === String(f.year)).map((r) => getItbiMonth(r) + 1)))
             .sort((a, b) => a - b)
             .map((m) => String(m).padStart(2, "0")),
+          // A base é extraída no começo do mês: pula o mês que ainda está pela metade.
+          defaultOption: mesPadrao?.padStart(2, "0"),
         },
         { label: "BAIRRO", options: Array.from(new Set(allRows.map((r) => r.bairro).filter((v) => v != null))).sort() },
         { label: "TIPO DE CONSTRUÇÃO", options: Array.from(new Set(allRows.map((r) => r.tipo_construcao).filter((v) => v != null))).sort() },
@@ -402,9 +408,11 @@ export class TributosDataService {
           const prevYearRows = applyItbiFilters(allRows, f, String(Number(this.currentYear) - 1)).filter(
             (r) => f.meses.length > 0 || getItbiMonth(r) <= ultimoMes
           );
+          const mesesDoAno = rowsPorAno.filter((r) => String(r.ano) === String(this.currentYear)).map((r) => getItbiMonth(r));
+          const ultimoMesDoAno = mesesDoAno.reduce((m, x) => Math.max(m, x), 0);
           processed = {
             id: "tributos",
-            itbiContribuintes: { ...processItbiContribuintes(rows, prevYearRows, this.currentYear, rowsPorAno), additionalFiltersOptions, yearsOptions },
+            itbiContribuintes: { ...processItbiContribuintes(rows, prevYearRows, this.currentYear, rowsPorAno, ultimoMesDoAno), additionalFiltersOptions, yearsOptions },
           };
         }
       }

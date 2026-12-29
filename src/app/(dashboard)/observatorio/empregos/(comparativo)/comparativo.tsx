@@ -97,7 +97,7 @@ const Comparativo = ({
         {tempFiltred.length > 0 && (
           <div className="chart-content-wrapper relative">
             <SectionIconBadge icon={<EmpregosIcon />} />
-            <VariacaoSaldoComparativo data={data["caged"]} municipios={[...tempFiltred]} year={year} />
+            <VariacaoSaldoComparativo data={data["allYears"] ?? []} municipios={[...tempFiltred]} />
           </div>
         )}
 

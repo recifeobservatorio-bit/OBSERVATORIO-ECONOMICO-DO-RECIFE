@@ -19,7 +19,7 @@ const PessoasEnvolvidas = ({ data = [], local = "Recife", year, color }: any) =>
       </div>
       <p className="px-4 text-sm text-gray-600 dark:text-gray-300 mt-1">Média por Produção: {tooltipFormatter(Math.round(media))}</p>
       <span className="px-4 pb-2 text-xs text-gray-500 dark:text-gray-400">
-        {local ? `${local} -` : ""} {year}
+        {[local, year].filter(Boolean).join(" - ")}
       </span>
     </div>
   );

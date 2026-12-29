@@ -47,7 +47,7 @@ const RankingPage = () => {
   const renderContent = () => {
     if (!data || !ranking) {
       return (
-        <div className="text-center text-gray-600">Construindo gráficos...</div>
+        <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>
       );
     }
 

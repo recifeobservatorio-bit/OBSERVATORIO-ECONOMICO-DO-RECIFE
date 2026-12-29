@@ -100,6 +100,21 @@ export class PortoDataService {
         (item) => atracacaoSemMesIds.has(item.IDAtracacao) && item['FlagMCOperacaoCarga'] && cargaOk(item)
       );
 
+      // Porto Comparativo: respeita Mês/Ação/Produto, mas não Município/Estado/Porto — senão o
+      // porto comparado sumiria junto com o filtro.
+      const atracacaoComparativo = applyGenericFilters(atracacao, filters, [
+        "Município", "SGUF", "Porto Atracação", ...CARGA_LABELS,
+      ]).filteredData;
+      const comparativoIds = new Set(atracacaoComparativo.map((a) => a.IDAtracacao));
+      const cargaComparativo = carga.filter(
+        (item) => comparativoIds.has(item.IDAtracacao) && item['FlagMCOperacaoCarga'] && cargaOk(item)
+      );
+      const idsComCarga = new Set((carga as any[]).map((c) => c.IDAtracacao));
+      // A base de cargas só cobre os portos de Pernambuco: oferecer os demais abria tudo zerado.
+      const portosComCarga = Array.from(
+        new Set(atracacaoAllYears.filter((a: any) => idsComCarga.has(a.IDAtracacao)).map((a: any) => String(a["Porto Atracação"])))
+      ).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
       const portosSelected = filters?.additionalFilters.find((item) => item.label === "Porto Atracação")?.selected ?? [];
 
       // Mesmo recorte de atracacaoSemMes, mas sem filtro de ano — série histórica completa,
@@ -117,7 +132,8 @@ export class PortoDataService {
         cargaSemMes: cargaSemMesFiltered,
         atracacaoPorAno: atracacaoPorAnoFiltered.filteredData,
         cargaPorAno,
-        rawData: { atracacao, carga },
+        rawData: { atracacao: atracacaoComparativo, carga: cargaComparativo },
+        portosComCarga,
         dictionaries: {
           origem: origemDictionary,
           destino: destinoDictionary,

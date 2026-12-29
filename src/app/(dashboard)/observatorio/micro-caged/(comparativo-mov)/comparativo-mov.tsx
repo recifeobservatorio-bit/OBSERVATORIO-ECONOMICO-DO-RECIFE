@@ -227,7 +227,7 @@ const ComparativoMov = ({
       <SortableDiv chartOrder={chartOrder} setChartOrder={setChartOrder} sortableContainerRef={sortableContainerRef} style="grid items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {tablesRender.map(({ Component }, index) => (
           <div key={index} className="w-full">
-            <p className="font-semibold text-2xl text-gray-700 mb-2">
+            <p className="font-semibold text-2xl text-gray-700 dark:text-gray-200 mb-2">
               {[...tempFiltred][index]}
             </p>
             <div
@@ -252,7 +252,7 @@ const ComparativoMov = ({
      <SortableDiv chartOrder={chartOrder} setChartOrder={setChartOrder} sortableContainerRef={sortableContainerRef} style="grid items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {tablesRenderSecond.map(({ Component }, index) => (
           <div key={index} className="w-full">
-            <p className="font-semibold text-2xl text-gray-700 mb-2">
+            <p className="font-semibold text-2xl text-gray-700 dark:text-gray-200 mb-2">
               {[...tempFiltred][index]}
             </p>
             <div

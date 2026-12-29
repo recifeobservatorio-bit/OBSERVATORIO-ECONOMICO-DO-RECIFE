@@ -39,3 +39,21 @@ export const pickLatestMonth = (
   }
   return null;
 };
+
+/**
+ * Último mês COMPLETO do ano nos dados (a base é extraída no meio do mês: o último mês
+ * costuma vir pela metade e a aba abria com variações absurdas, ex.: -86%). Se a data mais
+ * recente não chega perto do fim do mês, usa o mês anterior.
+ */
+export const ultimoMesCompleto = (rows: any[], campoData: string): string | undefined => {
+  let max: Date | null = null;
+  for (const r of rows) {
+    const d = r[campoData] ? new Date(r[campoData]) : null;
+    if (d && !isNaN(d.getTime()) && (!max || d > max)) max = d;
+  }
+  if (!max) return undefined;
+  const mes = max.getUTCMonth() + 1;
+  const diasNoMes = new Date(Date.UTC(max.getUTCFullYear(), mes, 0)).getUTCDate();
+  const completo = max.getUTCDate() >= diasNoMes - 3;
+  return String(completo || mes === 1 ? mes : mes - 1);
+};

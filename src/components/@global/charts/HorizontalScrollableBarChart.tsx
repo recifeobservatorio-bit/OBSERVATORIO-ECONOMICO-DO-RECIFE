@@ -4,7 +4,7 @@ import { BarChart as RechartsBarChart, Bar, Cell, XAxis, YAxis, Tooltip, Legend,
 import { formatCategoryLabel, tooltipFormatter, yAxisFormatter } from "@/utils/formatters/@global/graphFormatter";
 
 import { BAR_FILL, categoryAxisLayout, useElementSize } from "./barThickness";
-import { DATA_LABEL_STYLE, formatDataLabel } from "./biLabels";
+import { DATA_LABEL_STYLE, dataLabelWidth, firstLabelMargin, formatDataLabel, renderStackedLabel } from "./biLabels";
 import { resolveCrossFilterFill, useChartCrossFilter } from "./crossFilterFill";
 import CustomLegend from "../features/CustomLegend";
 import CustomTooltip from "../features/CustomTooltip";
@@ -45,8 +45,12 @@ const HorizontalScrollableBarChart = ({
   const [scrollBoxRef, scrollBoxSize] = useElementSize<HTMLDivElement>();
   const visibleWidth = scrollBoxSize?.width ?? null;
   const plotWidth = visibleWidth ? visibleWidth - 24 : null;
-  const fitsAll = plotWidth !== null && visibleData.length * MIN_SLOT <= plotWidth;
-  const slotWidth = plotWidth === null ? widthMultiply : fitsAll ? plotWidth / Math.max(1, visibleData.length) : MIN_SLOT;
+  // O valor no topo ("18,8 mil") pode ser mais largo que MIN_SLOT: sem esse espaço os
+  // rótulos de colunas vizinhas ficavam um por cima do outro.
+  const sideBySide = bars.some((b: any) => b.stackId) ? 1 : bars.length;
+  const minSlot = Math.max(MIN_SLOT, Math.min(90, dataLabelWidth(visibleData, bars.map((b: any) => b.dataKey)) * sideBySide));
+  const fitsAll = plotWidth !== null && visibleData.length * minSlot <= plotWidth;
+  const slotWidth = plotWidth === null ? widthMultiply : fitsAll ? plotWidth / Math.max(1, visibleData.length) : minSlot;
   const contentWidth = fitsAll ? visibleWidth! - 2 : Math.max(visibleData.length * slotWidth + 24, visibleWidth ?? 0);
   const barMax = Math.min(maxBarSize, MAX_COLUMN, Math.max(6, Math.round(slotWidth * BAR_FILL)));
 
@@ -85,7 +89,7 @@ const HorizontalScrollableBarChart = ({
                     // somava outros 70px vazios no rodapé (colunas espremidas no alto).
                     // Rótulo inclinado do 1º item avança pra esquerda — sem folga
                     // ele era cortado ("…arulhos" em vez de "Guarulhos").
-                    ? { top: 22, right: 12, left: xAxisLayout.angle ? 40 : 12, bottom: 8 }
+                    ? { top: 22, right: 12, left: xAxisLayout.angle && visibleData.length ? firstLabelMargin(truncateXLabel(visibleData[0][xKey]), slotWidth, xAxisFontSize) : 12, bottom: 8 }
                     : { top: 50, right: 20, left: 13, bottom: 15 }
                 }
               >
@@ -121,7 +125,8 @@ const HorizontalScrollableBarChart = ({
                       dataKey={bar.dataKey}
                       position={bar.stackId ? "center" : "top"}
                       formatter={formatDataLabel}
-                      style={bar.stackId ? { ...DATA_LABEL_STYLE, fill: "#fff" } : DATA_LABEL_STYLE}
+                      style={DATA_LABEL_STYLE}
+                      {...(bar.stackId ? { content: renderStackedLabel } : {})}
                     />
                     {visibleData.map((entry: any, dataIndex: number) => (
                       <Cell

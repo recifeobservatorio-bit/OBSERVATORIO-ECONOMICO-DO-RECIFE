@@ -42,11 +42,14 @@ export class BalancaDataService {
         allYears.filter((r: any) => Number(r.Ano) === Number(this.currentYear) - 1),
         filters
       ).filteredData,
+      // Ano anterior sem o filtro de mês: janeiro compara com dezembro do ano passado.
+      filteredDataPastSemMes: applyGenericFilters(
+        allYears.filter((r: any) => Number(r.Ano) === Number(this.currentYear) - 1),
+        filters,
+        ["Mês"]
+      ).filteredData,
       yearsOptions: computeAvailableYears(allYears, (r: any) => r.Ano),
     };
-
-
-    console.log('FEtchedBal', filtered)
 
     return {
       geral: filtered,

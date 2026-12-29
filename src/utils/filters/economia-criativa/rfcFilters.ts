@@ -10,6 +10,8 @@ export const rfcFilters = {
     },
     {
       label: "Mês",
+      // Abre com Ano = Tudo: escolher um mês sozinho misturava dezembro de anos diferentes.
+      noMonthDefault: true,
       options: [],
       selected: [],
     },

@@ -215,34 +215,17 @@ const StackerBarChartVertical = ({
                     const isInside = width >= minPercentageLabelWidth;
                     const barColor = colors[barIndex % colors.length];
                     const anchor = isInside ? "end" : "start";
-                
-                    const val1 = Number(entry[bars[0].dataKey]) || 0;
-                    const val2 = bars[1] ? Number(entry[bars[1].dataKey]) || 0 : 0;
-                    const totalStack = val1 + val2;
-                
-                    const stackPixelWidth = totalStack > 0 ? (1 / (valor / totalStack)) * width : width;
-                
-                    const width1 = totalStack > 0 ? (val1 / totalStack) * width : 0;
-                    const width2 = totalStack > 0 ? (val2 / totalStack) * width : 0;
-                    const primeiraFora = width1 < minPercentageLabelWidth;
-                    const segundaFora = width2 < minPercentageLabelWidth;
-                
-                    let posX: number;
 
-                    if (isInside) {
-                      posX = x + width - 2;
-                    } else {
-                      posX = x + stackPixelWidth + 10;
+                    // Fora da barra: logo depois do fim da pilha, um ao lado do outro quando
+                    // mais de um segmento é estreito demais pro texto.
+                    const pxPorUnidade = valor > 0 ? width / valor : 0;
+                    const valores = bars.map((b: any) => Number(entry[b.dataKey]) || 0);
+                    const fimDaPilha = Number(x) + valores.slice(barIndex).reduce((s: number, v: number) => s + v, 0) * pxPorUnidade;
+                    const foraAntes = valores
+                      .slice(0, barIndex)
+                      .filter((v: number) => v * pxPorUnidade < minPercentageLabelWidth && ((v / totalGlobal) * 100).toFixed(2) !== "0.00").length;
+                    const posX = isInside ? x + width - 2 : fimDaPilha + 6 + foraAntes * 46;
 
-                      if (barIndex === 1 && primeiraFora && segundaFora && val1 !== 0) {
-                        posX += 45 - stackPixelWidth;
-
-                      } else if (barIndex === 1 && segundaFora && val1 !== 0){
-                        posX = x + stackPixelWidth - 25;
-                      }
-
-                    }
-                
                     return (
                       <text
                         x={posX}
@@ -253,7 +236,7 @@ const StackerBarChartVertical = ({
                         fontSize={12}
                         fontWeight={600}
                       >
-                        {`${percentual.toFixed(2)}%`}
+                        {`${percentual.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`}
                       </text>
                     );
                   }}

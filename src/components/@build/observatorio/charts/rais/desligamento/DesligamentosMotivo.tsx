@@ -9,7 +9,7 @@ import ColorPalette from "@/utils/palettes/charts/ColorPalette";
 
 const DesligamentosFaixaEtaria = ({
   data,
-  title = "Distribuição desligamentos de empregos por motivo da recisão",
+  title = "Distribuição desligamentos de empregos por motivo da rescisão",
   year,
 }: any) => {
   

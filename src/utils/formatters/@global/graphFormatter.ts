@@ -2,7 +2,10 @@ export const tooltipFormatter = (value: any, suffix: string = "", prefix: string
   if (value === undefined || value === null) {
     return `${prefix}0${suffix}`; 
   }
-  return `${prefix}${value.toLocaleString("pt-BR")}${suffix}`;
+  return `${prefix}${typeof value === "number"
+    // 2 casas (3 em valores menores que 1, ex.: Capag 0,009) — o padrão de 3 mostrava "5.719,431".
+    ? value.toLocaleString("pt-BR", { maximumFractionDigits: Math.abs(value) < 1 ? 3 : 2 })
+    : value.toLocaleString("pt-BR")}${suffix}`;
   };
   
   // Casas decimais conforme a grandeza: com 0 fixas, eixos de índices

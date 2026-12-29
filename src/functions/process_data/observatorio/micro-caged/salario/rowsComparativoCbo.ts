@@ -5,7 +5,8 @@ export const rowsComparativoCbo = (data: any) => {
     const aggregatedData = data.reduce((acc: any, obj: any) => {
         const codCbo = obj['cbo2002ocupação']
         const ativ = obj['seção']
-        const dataSalario = obj['salário']
+        const dataSalario = obj.__somaSm ?? obj['salário']
+        const peso = obj.__n ?? 1
         const type = obj['saldomovimentação']
 
         if (!acc[codCbo]) {
@@ -20,9 +21,9 @@ export const rowsComparativoCbo = (data: any) => {
             }
         }
 
-        acc[codCbo].quantity += 1
-        acc[codCbo].admission += type === 'Admitidos' ? 1 : 0
-        acc[codCbo].resignation += type === 'Demitidos' ? 1 : 0
+        acc[codCbo].quantity += peso
+        acc[codCbo].admission += type === 'Admitidos' ? peso : 0
+        acc[codCbo].resignation += type === 'Demitidos' ? peso : 0
         acc[codCbo].totalValue += dataSalario
 
         return acc

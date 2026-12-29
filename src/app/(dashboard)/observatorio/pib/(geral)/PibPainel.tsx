@@ -49,7 +49,10 @@ const serieDo = (rows: any[], municipio: string, field: string): Linha[] => {
 // Estilo direto nas células: o CSS global de tabelas quebrava "R$" numa linha à parte.
 const CELULA: React.CSSProperties = { whiteSpace: "nowrap", fontSize: 11, lineHeight: "16px" };
 
-const TabelaAnual = ({ titulo, linhas, destaque }: { titulo: string; linhas: Linha[]; destaque?: boolean }) => (
+const TabelaAnual = ({ titulo, linhas, destaque }: { titulo: string; linhas: Linha[]; destaque?: boolean }) => {
+  // PIB em R$ mil: centavos não dizem nada e empurravam "% Variação" pra fora do card.
+  const casas = linhas.some((l) => l.atual >= 1e6) ? 0 : 2;
+  return (
   // Menu "•••" como nos gráficos
   <WithChartMenu title={titulo} fill>
   <div className="flex flex-col h-full min-h-0">
@@ -64,13 +67,13 @@ const TabelaAnual = ({ titulo, linhas, destaque }: { titulo: string; linhas: Lin
             <th style={CELULA} className="px-2 py-1 text-right">% Variação</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="text-gray-700 dark:text-gray-200">
           {linhas.map((l) => (
             <tr key={l.ano} className="border-b border-gray-100 dark:border-gray-700">
               <td style={CELULA} className="px-2 py-1">{l.ano}</td>
-              <td style={CELULA} className="px-2 py-1 text-right">{brl(l.atual)}</td>
-              <td style={CELULA} className="px-2 py-1 text-right">{l.anterior == null ? "" : brl(l.anterior)}</td>
-              <td style={CELULA} className={`px-2 py-1 text-right ${l.variacao != null && l.variacao < 0 ? "text-red-600" : ""}`}>{pct(l.variacao)}</td>
+              <td style={CELULA} className="px-2 py-1 text-right">{brl(l.atual, casas)}</td>
+              <td style={CELULA} className="px-2 py-1 text-right">{l.anterior == null ? "" : brl(l.anterior, casas)}</td>
+              <td style={CELULA} className={`px-2 py-1 text-right ${l.variacao != null && l.variacao < 0 ? "text-red-600 dark:text-red-400" : ""}`}>{pct(l.variacao)}</td>
             </tr>
           ))}
         </tbody>
@@ -78,7 +81,8 @@ const TabelaAnual = ({ titulo, linhas, destaque }: { titulo: string; linhas: Lin
     </div>
   </div>
   </WithChartMenu>
-);
+  );
+};
 
 // bi-no-fill: altura fixa — dois gráficos empilhados no mesmo card faziam o
 // ajuste de tela (FitToScreen) oscilar.

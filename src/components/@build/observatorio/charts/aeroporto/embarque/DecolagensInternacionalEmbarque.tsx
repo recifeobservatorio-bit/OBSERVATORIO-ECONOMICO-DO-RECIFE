@@ -44,7 +44,7 @@ const DecolagensIntEmbarque = ({
               className="text-xs font-semibold leading-4"
               style={{ color: colors[1] }} // Aplica a cor dinamicamente
             >
-              {subText}
+              {type === "Desembarque" ? subText.replace("Destino", "Origem") : subText}
             </p>
           )}
         </div>

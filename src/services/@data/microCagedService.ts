@@ -28,12 +28,17 @@ export class MicroCagedDataService {
     return `${tab}-${this.currentYear}-${JSON.stringify(filters.additionalFilters)}`;
   }
 
-  private async fetchGeral(filters: any) {
+  private async fetchGeral(filters: any, tab: string) {
     const filtersHashed = applyHashedFilters(filters, 'grupamento', 'seção', gropoHash)
 
     const microCagedData = new MicroCagedData(this.currentYear);
 
-    const fetchData = await microCagedData.fetchProcessedDataMicroCaged()
+    // Cada aba baixa só o resumo que usa.
+    const fetchData = await (tab === "salario"
+      ? microCagedData.fetchCboMicroCaged()
+      : tab === "comparativo-mov"
+        ? microCagedData.fetchSerieDoAno()
+        : microCagedData.fetchProcessedDataMicroCaged());
     const allYears = await microCagedData.fetchAllYearsMicroCaged();
 
     const filteredData = {
@@ -54,7 +59,7 @@ export class MicroCagedDataService {
     const microCagedData = new MicroCagedData(this.currentYear);
     const pastYear = `${+this.currentYear - 1}`
 
-    const [microCagedCur, microCagedPast] = await Promise.all([microCagedData.fetchProcessedDataMicroCaged(), new MicroCagedData(pastYear).fetchProcessedDataMicroCaged().catch(() => [])])
+    const [microCagedCur, microCagedPast] = await Promise.all([microCagedData.fetchSerieDoAno(), new MicroCagedData(pastYear).fetchSerieDoAno().catch(() => [])])
 
     // comparativo-med (ComparativoMedia/ComparativoVariacao) só tem gráficos de linha por mês —
     // ignora o filtro de 'mês' aqui, senão a linha vira um ponto só quando um mês é selecionado.
@@ -88,7 +93,7 @@ export class MicroCagedDataService {
     if (tab === "comparativo-med") {
       data = await this.fetchMedia(filters);
     } else {
-      data = await this.fetchGeral(filters);
+      data = await this.fetchGeral(filters, tab);
     }
 
     this.dataCache[cacheKey] = data;

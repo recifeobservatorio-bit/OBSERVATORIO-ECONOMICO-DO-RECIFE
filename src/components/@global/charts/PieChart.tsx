@@ -64,7 +64,10 @@ const PieSlices = ({
     outerRadius,
     percent,
   }: any) => {
-    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    // Fatia quase invisível: os rótulos se sobrepunham no centro (o valor segue no tooltip).
+    if (percent < 0.02) return null;
+    // Fatia fina: mais perto da borda, onde ela é mais larga.
+    const radius = innerRadius + (outerRadius - innerRadius) * (!donut && percent < 0.12 ? 0.72 : 0.5);
     const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
     const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
 
@@ -75,9 +78,9 @@ const PieSlices = ({
         fill="white"
         textAnchor="middle"
         dominantBaseline="central"
-        className="text-sm pointer-events-none"
+        className={`${donut ? "text-[10px]" : "text-sm"} pointer-events-none`}
       >
-        {`${(percent * 100).toFixed(1)}%`}
+        {`${(percent * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`}
       </Text>
     );
   };

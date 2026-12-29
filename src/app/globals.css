@@ -596,6 +596,17 @@
   color: #8FA8FF !important;
 }
 
+.dark [style^="color: rgb(107, 0, 123)"],
+.dark [style*="; color: rgb(107, 0, 123)"] {
+  color: #D08BE0 !important;
+}
+
+/* Rótulos de valor que recebem a cor da série no próprio estilo. */
+.dark svg text[style*="fill: rgb(18, 35, 158)"],
+.dark svg tspan[style*="fill: rgb(18, 35, 158)"] {
+  fill: #8FA8FF !important;
+}
+
 /* Grade e eixos mais discretos — o tracejado claro competia com as séries. */
 .dark .recharts-cartesian-grid line {
   stroke: #1F3049;
@@ -733,6 +744,10 @@
     inset: 0;
   }
 
+  /* Inclui os divs do menu "•••" (ChartGrabber): sem altura neles a lista ficava com 0px. */
+  .bi-fit .bi-table-fill div:has(> .chart-container),
+  .bi-fit .bi-table-fill .chart-container,
+  .bi-fit .bi-table-fill .chart-container > div:has(> .bg-none),
   .bi-fit .bi-table-fill .bg-none {
     height: 100%;
   }

@@ -1,3 +1,5 @@
+import { pesoLinha } from "../../micro-caged/pesoLinha";
+
 export function geralAccFunction(dataArray: any, params: any) {
     const initial = params.reduce((acc: any, param: any) => {
         acc[param] = {};
@@ -8,7 +10,9 @@ export function geralAccFunction(dataArray: any, params: any) {
         params.forEach((param: any) => {
             const value = item[param];
             if (value === null || value === undefined) return;
-            acc[param][value] = (acc[param][value] || 0) + 1;
+            const peso = pesoLinha(item, param);
+            if (!peso) return;
+            acc[param][value] = (acc[param][value] || 0) + peso;
         });
         return acc;
     }, initial);

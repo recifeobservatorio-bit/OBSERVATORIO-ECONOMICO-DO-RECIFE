@@ -26,7 +26,7 @@ const CargasEmbarqueDom = ({
     "cargas", 
     type ?? "Embarque",
     monthRecent
-  );
+  ).map((item) => ({ ...item, total: item.total / 1000 })); // a base da ANAC vem em kg
 
   return (
     <div className="chart-wrapper ">
@@ -48,7 +48,7 @@ const CargasEmbarqueDom = ({
               className="text-xs font-semibold leading-4"
               style={{ color: colors[6] }} // Aplica a cor dinamicamente
             >
-              {subText}
+              {type === "Desembarque" ? subText.replace("Destino", "Origem") : subText}
             </p>
           )}
         </div>

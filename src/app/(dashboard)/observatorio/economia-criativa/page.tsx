@@ -77,34 +77,34 @@ const EconomiaCriativaPage = () => {
 
     switch (activeTab) {
       case "perfil":
-        if (!economiaCriativa) return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+        if (!economiaCriativa) return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
         return <Perfil data={economiaCriativa} year={year} />;
       case "movimentacao":
-        if (!economiaCriativa) return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+        if (!economiaCriativa) return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
         return <Movimentacao data={economiaCriativa} year={year} />;
       case "diversidade":
-        if (!economiaCriativa) return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+        if (!economiaCriativa) return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
         return <Diversidade data={economiaCriativa} year={year} />;
       case "empregos-setor":
-        if (!economiaCriativa) return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+        if (!economiaCriativa) return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
         return <EmpregosSetor data={economiaCriativa} year={year} />;
       case "empregos-empresas":
-        if (!economiaCriativa) return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+        if (!economiaCriativa) return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
         return <EmpregosEmpresas data={economiaCriativa} year={year} />;
       case "salarios":
-        if (!economiaCriativa) return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+        if (!economiaCriativa) return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
         return <Salarios data={economiaCriativa} year={year} />;
       case "negocios-criativos":
-        if (!data?.empresasEconomiaCriativa) return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+        if (!data?.empresasEconomiaCriativa) return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
         return <NegociosCriativos data={data.empresasEconomiaCriativa.filteredData} year={year} />;
       case "rfc-producoes":
-        if (!data?.rfc) return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+        if (!data?.rfc) return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
         return <RfcProducoes data={data.rfc.filteredData} dataSemMes={data.rfc.filteredDataSemMes} year={year} />;
       case "rfc-locacoes":
-        if (!data?.rfc) return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+        if (!data?.rfc) return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
         return <RfcLocacoes data={data.rfc.filteredData} dataSemMes={data.rfc.filteredDataSemMes} year={year} />;
       case "rfc-painel":
-        if (!data?.rfc) return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+        if (!data?.rfc) return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
         return <RfcPainel data={data.rfc.filteredData} />;
       default:
         return null;

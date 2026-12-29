@@ -24,6 +24,8 @@ const Analitico = ({
   monthRecent,
   comparativo = false,
   dataPast = [],
+  dataSemMes = data,
+  dataPastSemMes = dataPast,
 }: {
   year: string;
   toCompare?: string[];
@@ -33,6 +35,9 @@ const Analitico = ({
   // Analítico Comparativo" (busca de municípios e tabelas lado a lado).
   comparativo?: boolean;
   dataPast?: BalancaHeaders[];
+  // Sem o filtro de mês: colunas "Mês Anterior" da tabela de países.
+  dataSemMes?: BalancaHeaders[];
+  dataPastSemMes?: BalancaHeaders[];
 }) => {
   const [tempFiltred, setTempFiltred] = useState<string[]>(comparativo ? [] : ["Recife - PE"]);
   const [tablesRender, setTablesRender] = useState(tables);
@@ -127,6 +132,8 @@ const Analitico = ({
                         }
                         monthRecent={monthRecent}
                         dataPast={dataPast}
+                        dataSemMes={dataSemMes}
+                        dataPastSemMes={dataPastSemMes}
                       />
                     </div>
                 </React.Suspense>

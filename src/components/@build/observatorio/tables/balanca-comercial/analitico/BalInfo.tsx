@@ -39,6 +39,8 @@ interface BalInfoProps {
   selectCountry: (country: string) => void;
   monthRecent?: number;
   dataPast?: BalancaHeaders[];
+  dataSemMes?: BalancaHeaders[];
+  dataPastSemMes?: BalancaHeaders[];
   title?: string;
 }
 
@@ -50,6 +52,8 @@ const BalInfo: FC<BalInfoProps> = ({
   selectCountry,
   monthRecent,
   dataPast = [],
+  dataSemMes = data,
+  dataPastSemMes = dataPast,
   title = `${municipio} (${monthRecent ? `${monthRecent} - ` : ""}${year}) - Negociações`,
 }) => {
   const [ordenation, setOrdenation] = useState([{ index: 1, name: 'PARTICIPAÇÃO', ordenation: 0 }, { index: 2, name: 'NEGOCIADO', ordenation: 0 }, { index: 3, name: 'IMPORTAÇÃO', ordenation: 0 }, { index: 4, name: 'EXPORTAÇÃO', ordenation: 0 }, { index: 5, name: 'ANO_ANTERIOR', ordenation: 0 }, { index: 6, name: 'VAR_ANO', ordenation: 0 }, { index: 7, name: 'MES_ANTERIOR', ordenation: 0 }, { index: 8, name: 'VAR_MES', ordenation: 0 }]);
@@ -71,8 +75,8 @@ const BalInfo: FC<BalInfoProps> = ({
   const ultimoMes = somaPorPais(doMun.filter((r) => monthOptionIndex(String(r["Mês"])) === ultimo));
   // Mês anterior ao último: no mesmo ano, ou dezembro do ano anterior se o último for janeiro.
   const mesAnteriorRows = ultimo > 1
-    ? (data as any[]).filter((r) => r["Município"] === municipio && monthOptionIndex(String(r["Mês"])) === ultimo - 1)
-    : (dataPast as any[]).filter((r) => r["Município"] === municipio && monthOptionIndex(String(r["Mês"])) === 12);
+    ? (dataSemMes as any[]).filter((r) => r["Município"] === municipio && monthOptionIndex(String(r["Mês"])) === ultimo - 1)
+    : (dataPastSemMes as any[]).filter((r) => r["Município"] === municipio && monthOptionIndex(String(r["Mês"])) === 12);
   const mesAnterior = somaPorPais(mesAnteriorRows);
   const nomeMesAnterior = ultimo ? monthShortName(ultimo > 1 ? ultimo - 1 : 12) : "";
   const nomeUltimo = ultimo ? monthShortName(ultimo) : "";

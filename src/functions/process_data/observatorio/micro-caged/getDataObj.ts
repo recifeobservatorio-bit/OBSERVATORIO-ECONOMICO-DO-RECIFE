@@ -1,9 +1,11 @@
 import { geralAccFunction } from "../rais/demografia/geralFuncition"
 
+import { movimentacaoPorSexo } from "./pesoLinha"
+
 export const getDataObj = (data: any[]) => {
   const geralInfos = geralAccFunction(data || [], ['salário', 'saldomovimentação', "tamestabjan", "graudeinstrução", "sexo", "seção", "raçacor", "horascontratuais", "idade"])
-  const womanInfos = { saldoMulher: geralAccFunction(data.filter((item: any) => item["sexo"] === "Mulher") || [], ['saldomovimentação' ])}
-  const manInfos = { saldoHomem: geralAccFunction(data.filter((item: any) => item["sexo"] === "Homem") || [], ['saldomovimentação' ])}
+  const womanInfos = { saldoMulher: movimentacaoPorSexo(data, "Mulher")}
+  const manInfos = { saldoHomem: movimentacaoPorSexo(data, "Homem")}
 
   return { ...geralInfos, ...womanInfos, ...manInfos }
 }

@@ -18,6 +18,10 @@ import { geralAccFunction } from "@/functions/process_data/observatorio/rais/dem
 import maps from "./@imports/maps";
 
 
+// Fora do componente: recriada a cada renderização, invalidava o useMemo e refazia a conta
+// sobre todas as empresas várias vezes (a aba chegava a levar mais de 1 minuto).
+const params = ['nome_bairro', 'Grupo', 'desc_atividade', 'mes'];
+
 const EmpresasAtivas = ({
   data,
   dataSemMes,
@@ -33,7 +37,6 @@ const EmpresasAtivas = ({
 
   const sortableContainerRef = useRef<HTMLDivElement>(null);
 
-  const params = ['nome_bairro', 'Grupo', 'desc_atividade', 'mes']
 
   const chartData = useMemo(() => {
     const acc = geralAccFunction(data, params)
@@ -47,7 +50,7 @@ const EmpresasAtivas = ({
     // mesmo mês do ano passado.
     acc.mesPast = dataSemMesPast ? geralAccFunction(dataSemMesPast, ['mes']).mes : {}
     return acc
-  }, [data, dataSemMes, dataSemMesPast, params])
+  }, [data, dataSemMes, dataSemMesPast])
   
   const { Component }: any = maps[0]
 

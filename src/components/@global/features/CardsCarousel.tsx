@@ -81,7 +81,7 @@ export const CardsCarousel = ({ absoluteDivRef, dataPassed, children, pageCompar
             </button>
           </>
         ) : (
-          <p className="text-center w-full text-gray-700">
+          <p className="text-center w-full text-gray-700 dark:text-gray-200">
             {textDefault}
           </p>
         )}

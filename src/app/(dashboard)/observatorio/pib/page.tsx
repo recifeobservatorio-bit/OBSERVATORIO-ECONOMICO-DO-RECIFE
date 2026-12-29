@@ -53,7 +53,7 @@ const PibPage = () => {
 
   const renderContent = () => {
     if (!data || !pibData.geral || !pibData.current || !pibData.past || !pibData.rawDataCurrent) {
-      return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+      return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
     }
 
     // Duas páginas como no Power BI ("PIB" e "PIB Per Capita"); a comparação com

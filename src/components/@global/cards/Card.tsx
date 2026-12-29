@@ -36,14 +36,14 @@ const Card = ({
       <h2 className="bi-kpi-title">{title}</h2>
 
       <div className="flex-1 flex justify-between items-center gap-3 px-4 pt-3 pb-1">
-        <p className="text-4xl font-semibold text-gray-900 dark:text-gray-100 w-fit">
+        <p className={`${display.length > 11 ? "text-2xl" : "text-4xl"} font-semibold text-gray-900 dark:text-gray-100 w-fit`}>
           {display}
         </p>
         <CardEmojiBadge title={title} icon={icon} color={color} />
       </div>
 
       <span className="px-4 pb-2 text-xs text-gray-500 dark:text-gray-400">
-        {local ? `${local} -` : ""} {year}
+        {[local, year].filter(Boolean).join(" - ")}
       </span>
     </div>
   );

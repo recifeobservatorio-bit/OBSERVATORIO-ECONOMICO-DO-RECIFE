@@ -443,6 +443,10 @@ export class CombustiveisDataService {
     // Linhas filtradas pelo ano (e demais filtros)
     const filtered = applyFilters(allRows, f);
 
+    // Evolução do preço: todos os anos e meses, mas com os demais filtros — sem o de PRODUTO a
+    // média juntava gasolina com o botijão de GLP (~R$ 100) e mostrava R$ 15 a 30 por litro.
+    const evolucaoRows = applyFilters(allRows, { ...f, meses: [] }, { allYears: true });
+
     // Opções de todos os filtros da aba. ESTADO e MUNICÍPIO são extraídos de todo o
     // dataset (não só do filtrado); os demais mantêm a lista fixa original.
     const additionalFiltersOptions = [
@@ -502,18 +506,18 @@ export class CombustiveisDataService {
       }
       case "regional": {
         const filteredSemMes = applyFilters(allRows, { ...f, meses: [] });
-        processed = { id: "combustiveis", regional: { ...processRegional(filtered, allRows, filteredSemMes), additionalFiltersOptions, yearsOptions } };
+        processed = { id: "combustiveis", regional: { ...processRegional(filtered, evolucaoRows, filteredSemMes), additionalFiltersOptions, yearsOptions } };
         break;
       }
       case "estadual": {
         const filteredSemMes = applyFilters(allRows, { ...f, meses: [] });
-        processed = { id: "combustiveis", estadual: { ...processEstadual(filtered, allRows, filteredSemMes), additionalFiltersOptions, yearsOptions } };
+        processed = { id: "combustiveis", estadual: { ...processEstadual(filtered, evolucaoRows, filteredSemMes), additionalFiltersOptions, yearsOptions } };
         break;
       }
       case "municipal": {
         const estadoFilter = filters.additionalFilters?.find((f) => f.label === "ESTADO")?.selected?.[0];
         const filteredSemMes = applyFilters(allRows, { ...f, meses: [] });
-        processed = { id: "combustiveis", municipal: { ...processMunicipal(filtered, allRows, estadoFilter, filteredSemMes), additionalFiltersOptions, yearsOptions } };
+        processed = { id: "combustiveis", municipal: { ...processMunicipal(filtered, evolucaoRows, estadoFilter, filteredSemMes), additionalFiltersOptions, yearsOptions } };
         break;
       }
       default: {

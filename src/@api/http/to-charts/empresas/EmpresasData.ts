@@ -1,17 +1,26 @@
 import { readParquetFromBuffer } from "@/@api/config/parquetReader";
 
+// Converte no próprio objeto: copiar linha a linha centenas de milhares de empresas levava segundos.
 function normalizeBigInt(rows: any[]) {
-  return rows.map((row) => {
-    const normalized: any = {};
-    for (const key of Object.keys(row)) {
-      const v = row[key];
-      normalized[key] = typeof v === "bigint" ? Number(v) : v;
+  for (const row of rows) {
+    for (const key in row) {
+      if (typeof row[key] === "bigint") row[key] = Number(row[key]);
     }
-    return normalized;
-  });
+  }
+  return rows;
 }
 
-function makeFlatFetcher(fileName: string) {
+// Acrescenta "Ano" uma vez por base (as linhas ficam em cache entre as abas).
+const comAno = new WeakSet<any[]>();
+function withAno(rows: any[], campoData: string): any[] {
+  if (!comAno.has(rows)) {
+    for (const row of rows) row.Ano = row[campoData] ? new Date(row[campoData]).getUTCFullYear() : null;
+    comAno.add(rows);
+  }
+  return rows;
+}
+
+function makeFlatFetcher(fileName: string, columns?: string[]) {
   const url = `${process.env.NEXT_PUBLIC_API_BASE_LOGIN}/data/${fileName}`;
   let cache: any[] | null = null;
   let fetching: Promise<any[]> | null = null;
@@ -23,7 +32,7 @@ function makeFlatFetcher(fileName: string) {
       fetching = (async () => {
         const res = await fetch(url);
         if (!res.ok) throw new Error(`Erro ao buscar parquet: ${res.status}`);
-        const rows = normalizeBigInt(await readParquetFromBuffer(await res.arrayBuffer()));
+        const rows = normalizeBigInt(await readParquetFromBuffer(await res.arrayBuffer(), columns));
         cache = rows;
         return rows;
       })();
@@ -38,8 +47,14 @@ function makeFlatFetcher(fileName: string) {
 
 // Registro (ativas/inativas) é um retrato atual da base, não uma série por ano —
 // servido sempre inteiro, sem filtro de ano.
-const ativasRegistroFetcher = makeFlatFetcher("empresas_ativas.parquet");
-const inativasFetcher = makeFlatFetcher("empresas_inativas.parquet");
+// Só as colunas que os gráficos, filtros e mapas usam: as ~30 colunas de 300 mil empresas
+// estouravam a memória da aba. Se um gráfico novo precisar de outra coluna, acrescente aqui.
+const COLUNAS_REGISTRO = [
+  "razao_social", "nome_fantasia", "nome_bairro", "Grupo", "desc_atividade", "mes",
+  "data_abertura_empresa", "data_encerramento", "latitude", "longitude",
+];
+const ativasRegistroFetcher = makeFlatFetcher("empresas_ativas.parquet", COLUNAS_REGISTRO);
+const inativasFetcher = makeFlatFetcher("empresas_inativas.parquet", COLUNAS_REGISTRO);
 
 // Estes têm uma coluna Ano real e são filtrados pelo ano selecionado na aba.
 const ativasRecifeFetcher = makeFlatFetcher("empresas_ativas_recife.parquet");
@@ -59,13 +74,10 @@ function filterByYear(rows: any[], year: string, field: string): any[] {
 // fazemos o mesmo aqui pra permitir filtrar por ano de abertura. A coluna 'mes' crua já vem
 // baseada na mesma data (abertura), então não precisa de ajuste aqui.
 function withAnoAbertura(rows: any[]): any[] {
-  return rows.map((row) => ({
-    ...row,
-    // getUTCFullYear, não getFullYear — a data vem em UTC meia-noite; em horário local
-    // (UTC-3) isso desloca a virada de mês/ano 3h pra trás e empurra empresas abertas no
-    // dia 1 pro mês/ano anterior (mesma classe de bug de timezone já visto em Combustíveis).
-    Ano: row.data_abertura_empresa ? new Date(row.data_abertura_empresa).getUTCFullYear() : null,
-  }));
+  // getUTCFullYear, não getFullYear — a data vem em UTC meia-noite; em horário local
+  // (UTC-3) isso desloca a virada de mês/ano 3h pra trás e empurra empresas abertas no
+  // dia 1 pro mês/ano anterior (mesma classe de bug de timezone já visto em Combustíveis).
+  return withAno(rows, "data_abertura_empresa");
 }
 
 // empresas_inativas.parquet não tem coluna "Ano" pronta. A coluna 'mes' crua já vem do
@@ -74,10 +86,7 @@ function withAnoAbertura(rows: any[]): any[] {
 // ano/mês específico). Pra bater com valores de referência conferidos (ex.: Junho/2026 = 37,
 // Junho/2025 = 113), o "Ano" precisa vir da MESMA data (encerramento), não da abertura.
 function withAnoEncerramento(rows: any[]): any[] {
-  return rows.map((row) => ({
-    ...row,
-    Ano: row.data_encerramento ? new Date(row.data_encerramento).getUTCFullYear() : null,
-  }));
+  return withAno(rows, "data_encerramento");
 }
 
 export class EmpresasData {

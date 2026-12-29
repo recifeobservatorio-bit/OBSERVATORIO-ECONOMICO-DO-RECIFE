@@ -4,7 +4,7 @@ import { BarChart as RechartsBarChart, Bar, Cell, XAxis, YAxis, Tooltip, Legend,
 import { formatCategoryLabel, tooltipFormatter, yAxisFormatter } from "@/utils/formatters/@global/graphFormatter";
 
 import { categoryAxisLayout, columnThickness, useElementSize } from "./barThickness";
-import { DATA_LABEL_STYLE, formatDataLabel } from "./biLabels";
+import { DATA_LABEL_STYLE, dataLabelWidth, firstLabelMargin, fittingLabels, formatDataLabel, renderStackedLabel } from "./biLabels";
 import { resolveCrossFilterFill, useChartCrossFilter } from "./crossFilterFill";
 import CustomLegend from "../features/CustomLegend";
 import CustomTooltip from "../features/CustomTooltip";
@@ -35,6 +35,23 @@ const BarChart = ({
   const [boxRef, boxSize] = useElementSize<HTMLDivElement>();
   const thickness = columnThickness(boxSize && boxSize.width - 24);
   const barMax = Math.min(maxBarSize, thickness ?? maxBarSize);
+
+  // Só escreve o valor nas colunas em que ele cabe (ver fittingLabels). O de todas continua
+  // no tooltip.
+  const slot = boxSize ? (boxSize.width - 52) / Math.max(1, visibleData.length) : null;
+  const isHighlighted = (entry: any) => highlightValues.some((v: string) => entry[xKey]?.includes(v));
+  const labelStep = slot && bars.length > 1
+    ? Math.max(1, Math.ceil((dataLabelWidth(visibleData, bars.map((b: any) => b.dataKey)) * 0.9) / slot))
+    : 1;
+  const shownLabels = slot && bars.length === 1
+    ? fittingLabels(
+        visibleData.map((r: any) => r[bars[0].dataKey]),
+        slot,
+        (boxSize?.height ?? height) * 0.5,
+        visibleData.flatMap((r: any, i: number) => (isHighlighted(r) ? [i] : []))
+      )
+    : null;
+  const showLabel = (i: number) => (shownLabels ? shownLabels.has(i) : i % labelStep === 0);
 
   const customTooltipFormatter = (value: any) => {
       return tooltipFormatter(value, tooltipEntry || "");
@@ -68,7 +85,7 @@ const BarChart = ({
 <ResponsiveContainer width="100%" height="100%">
           {/* Estilo Power BI: valor escrito no topo de cada coluna, sem eixo de
               valores nem grade (o eixo Y fica oculto só pra manter a escala). */}
-          <RechartsBarChart data={visibleData} margin={{ top: 22, right: 12, left: 12, bottom: 5 }}>
+          <RechartsBarChart data={visibleData} margin={{ top: 22, right: 12, left: xAxisLayout.angle && visibleData.length ? firstLabelMargin(truncateXLabel(visibleData[0][xKey]), slot ?? 0) : 12, bottom: 5 }}>
             <XAxis
               tickLine={false}
               axisLine={{ stroke: "var(--yaxis-tick-color)", strokeOpacity: 0.4 }}
@@ -94,10 +111,11 @@ const BarChart = ({
             {bars.map((bar: any, index: any) => (
               <Bar key={index} dataKey={bar.dataKey} fill={colors[index]} name={bar.name} stackId={bar.stackId} radius={bar.radius ?? [2, 2, 0, 0]} maxBarSize={barMax} minPointSize={2} isAnimationActive={false}>
                 <LabelList
-                  dataKey={bar.dataKey}
+                  valueAccessor={(entry: any, i: number) => (bar.stackId || showLabel(i) ? entry?.payload?.[bar.dataKey] : undefined)}
                   position={bar.stackId ? "center" : "top"}
                   formatter={formatDataLabel}
-                  style={bar.stackId ? { ...DATA_LABEL_STYLE, fill: "#fff" } : DATA_LABEL_STYLE}
+                  style={DATA_LABEL_STYLE}
+                  {...(bar.stackId ? { content: renderStackedLabel } : {})}
                 />
                 {visibleData.map((entry: any, dataIndex: number) => (
                   <Cell
@@ -108,7 +126,7 @@ const BarChart = ({
                     fill={resolveCrossFilterFill({
                       crossFilterActive,
                       defaultFill: colors[index],
-                      isStaticHighlighted: highlightValues.some((v: string) => entry[xKey]?.includes(v)),
+                      isStaticHighlighted: isHighlighted(entry),
                       staticHighlightFill: highlightColor,
                     })}
                   />

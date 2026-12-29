@@ -154,7 +154,7 @@ const EmpresasPage = () => {
 
   const renderContent = () => {
     if (!data || !isActiveTabDataReady()) {
-      return <div className="text-center text-gray-600">Construindo gráficos...</div>;
+      return <div className="text-center text-gray-600 dark:text-gray-300">Construindo gráficos...</div>;
     }
 
     switch (activeTab) {
