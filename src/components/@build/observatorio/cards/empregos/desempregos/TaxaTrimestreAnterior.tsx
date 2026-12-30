@@ -11,6 +11,7 @@ const TaxaTrimestreAnterior = ({
  
   const dataMunicipio = data['trimestre']?.['municipiosTrimestre'] || []
   const dataMunicipioPast = data['trimestre']?.['municipiosTrimestrePast'] || []
+  const dataMunicipioAno = data['trimestre']?.['municipiosAno'] || []
 
   const dataQuarter = dataMunicipio.reduce((acc: number, obj: any) => {
     const data = +obj['Trimestre'].split('º')[0]
@@ -22,7 +23,7 @@ const TaxaTrimestreAnterior = ({
   // Trimestre 1 não tem "trimestre anterior" no ano corrente: busca o 4º Trimestre do ano anterior.
   const isPreviousYear = dataQuarter <= 1
   const quarter = isPreviousYear ? 4 : dataQuarter - 1
-  const sourceData = isPreviousYear ? dataMunicipioPast : dataMunicipio
+  const sourceData = isPreviousYear ? dataMunicipioPast : dataMunicipioAno
   const displayYear = isPreviousYear ? `${+year - 1}` : year
 
   const dataFiltred = sourceData.filter((obj: any) => +obj['Trimestre'].split('º')[0] == quarter)

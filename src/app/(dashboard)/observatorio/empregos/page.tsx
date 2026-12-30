@@ -67,6 +67,7 @@ const EmpregosPage = () => {
               data.trimestre.municipiosTrimestre.filteredData,
             municipiosTrimestrePast:
               data.trimestre.municipiosTrimestrePast.filteredData,
+            municipiosAno: data.trimestre.municipiosAno,
           },
         })
 
@@ -79,6 +80,7 @@ const EmpregosPage = () => {
           trimestre: {
             municipiosTrimestre: [],
             municipiosTrimestrePast: [],
+            municipiosAno: [],
           },
         })
       }

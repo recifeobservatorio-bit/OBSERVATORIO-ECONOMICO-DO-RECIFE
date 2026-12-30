@@ -11,6 +11,7 @@ const VariacaoTrimesteAnterior = ({
  
   const dataMunicipio = data['trimestre']?.['municipiosTrimestre'] || []
   const dataMunicipioPast = data['trimestre']?.['municipiosTrimestrePast'] || []
+  const dataMunicipioAno = data['trimestre']?.['municipiosAno'] || []
 
   const dataQuarter = dataMunicipio.reduce((acc: number, obj: any) => {
     const data = +obj['Trimestre'].split('º')[0]
@@ -23,7 +24,7 @@ const VariacaoTrimesteAnterior = ({
   const isPreviousYear = dataQuarter <= 1
   const quarterPast = isPreviousYear ? 4 : dataQuarter - 1
   const quarterCur = dataQuarter
-  const pastSourceData = isPreviousYear ? dataMunicipioPast : dataMunicipio
+  const pastSourceData = isPreviousYear ? dataMunicipioPast : dataMunicipioAno
 
   const dataPastFiltred = pastSourceData.filter((obj: any) => +obj['Trimestre'].split('º')[0] == quarterPast)
   const dataCurFiltred = dataMunicipio.filter((obj: any) => +obj['Trimestre'].split('º')[0] == quarterCur)

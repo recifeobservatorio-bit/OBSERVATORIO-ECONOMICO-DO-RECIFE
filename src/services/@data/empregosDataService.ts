@@ -97,6 +97,9 @@ export class EmpregosDataService {
     const filteredMunicipioData = applyGenericFilters(empregosCur, filters, ['Região', 'Trimestre']);
     const filteredMunicipioPastData = applyGenericFilters(empregosPast, filters, ['Região', 'Trimestre'], ['Trimestre']);
     const filteredMunicipioTrimestreData = applyGenericFilters(empregosCur, filters, ['Região']);
+    // Ano corrente sem o filtro de Trimestre: os cards de "trimestre anterior" precisam do trimestre
+    // que o filtro tiraria.
+    const municipiosAno = applyGenericFilters(empregosCur, filters, ['Região', 'Trimestre']).filteredData;
     // tudo menos filtrar por municipio
     const filteredDesempregoData = applyGenericFilters(empregosCur, filters, ['Capital']);
 
@@ -116,6 +119,7 @@ export class EmpregosDataService {
         trimestre: {
           municipiosTrimestre: filteredMunicipioTrimestreData,
           municipiosTrimestrePast: filteredMunicipioPastData,
+          municipiosAno,
         },
         id: "dempregos-caged"
     };
