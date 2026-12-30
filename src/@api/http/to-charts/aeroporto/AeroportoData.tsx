@@ -72,6 +72,12 @@ async function fetchNormalizedAnac(): Promise<AnacGeralHeaders[]> {
   return normalizedAnacCache;
 }
 
+// aena_cargas.parquet mistura duas medidas em "Quantidade": Tipo "Doméstico"/"Internacional" é número
+// de operações (voos) e só Tipo "Carga(TON)" é tonelada. Tudo que o site mostra como carga usa a segunda.
+async function fetchAenaToneladas(): Promise<AenaCargasHeaders[]> {
+  return (await aenaCargasFetcher.fetchAll()).filter((r) => r.Tipo === "Carga(TON)");
+}
+
 function filterByYear(rows: any[], year: string, field: string): any[] {
   return rows.filter((r) => String(r[field]) === String(year));
 }
@@ -90,7 +96,7 @@ export class AeroportoData {
   }
 
   async fetchProcessedAenaCargasData(): Promise<AenaCargasHeaders[]> {
-    return filterByYear(await aenaCargasFetcher.fetchAll(), this.year, "Ano");
+    return filterByYear(await fetchAenaToneladas(), this.year, "Ano");
   }
 
   // Sem filtro de ano — usadas pela série histórica multianual ("Ano" no toggle Mês/Ano).
@@ -99,7 +105,7 @@ export class AeroportoData {
   }
 
   async fetchAllYearsAenaCargas(): Promise<AenaCargasHeaders[]> {
-    return aenaCargasFetcher.fetchAll();
+    return fetchAenaToneladas();
   }
 
   async fetchAllYearsAenaPassageiros(): Promise<AenaPassageirosHeaders[]> {
